@@ -1,0 +1,34 @@
+# Releasing Sambl packages to npm
+
+The `Prepare and publish npm packages` GitHub Actions workflow is manual. Its default run verifies and packs the six packages, checks the npm registry, and uploads a seven-day artifact. It does not publish. The separate documentation workflow builds the docs and is not part of npm publication.
+
+## Package versions and order
+
+Commit the intended versions in each package manifest before starting the workflow. The six archives are published in dependency order: `@sambl/token-contract`, `@sambl/ui-config`, `@sambl/icons-generator`, `@sambl/ui`, `@sambl/icons`, then `create-sambl-app`. The CLI template must reference the exact committed versions of its four direct Sambl dependencies: token-contract, ui-config, ui, and icons. It does not directly depend on icons-generator.
+
+The workflow checks the packed manifests, including the exact `git+https://github.com/sambl-ai/sambl-ui.git` repository URL, package directory, public access, MIT license, resolved dependency versions, README, LICENSE, and each archive's SHA-256 hash. It also checks the embedded manifest of both starter templates against the committed sources and their four pinned Sambl dependencies. Its source checks include the full verification suite, agent tests, UI coverage, package audit, consumer test, packed CLI test, and both starter templates. The publish job downloads only those verified archives and checks them again against the commit before obtaining npm credentials. Published versions are immutable; a retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
+
+For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist-tag. The workflow rejects a prerelease with `latest`. The chosen tag applies to all six packages.
+
+## First publication
+
+An npm trusted publisher can be configured only after a package exists on npm. For the first publication of currently unpublished names, create a short-lived npm granular access token with publish access to the `@sambl` organization. The unscoped `create-sambl-app` name requires separate ownership or permission on npm; confirm that the token can publish it too. Keep organization and package two-factor authentication requirements in force when creating the token, and configure a token that satisfies npm's publish requirements.
+
+In GitHub, open **sambl-ai/sambl-ui → Settings → Environments → npm**. Create the `npm` environment and add `NPM_BOOTSTRAP_TOKEN` as an environment secret. Configure required reviewers for the environment if your GitHub plan supports them. No GitHub repository variables are required. If environment secrets are unavailable, a repository secret with the same name is also resolved by the workflow, but the `npm` environment remains part of the publish job.
+
+Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `bootstrap`. A dry run first is recommended. The verification job has no npm publishing credentials. Only the gated publish job can read the token. If a partial release fails, rerun at the same commit and tag; the workflow checks each existing version against the archive before continuing. Revoke and remove the bootstrap token once all six packages exist and trusted publishing is configured.
+
+## Subsequent publications with OIDC
+
+On npm, open the settings for **each** of the six packages and add a GitHub Actions trusted publisher with organization `sambl-ai`, repository `sambl-ui`, workflow file `publish.yml`, and environment `npm`. Do this for `create-sambl-app` as well as the five `@sambl` packages. These identifiers must match exactly. npm requires a newly configured trusted publisher to make its first publish within two days of configuration. The workflow uses Node 26 and an npm CLI version that supports OIDC trusted publishing.
+
+Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `oidc`. The publish job requests GitHub's `id-token: write` permission; the unprivileged verification job has only `contents: read`. There is no long-lived npm token in this mode. npm provenance attestations are not required because this repository is private and npm does not currently support provenance from private GitHub repositories.
+
+## Before pressing Publish
+
+1. Check the committed package versions, CLI template dependencies, changelog or release notes, and selected dist-tag.
+2. Run the workflow once with its default `publish: false` and inspect the checks and uploaded `verified-npm-release` artifact.
+3. Publish from `main` only after reviewing that result. GitHub's `npm` environment can provide an additional human approval gate.
+4. Confirm all six versions and their dist-tags on npm after the workflow completes. Verify both starter projects from the published CLI when the release is public.
+
+The workflow never bumps versions, creates a Git tag, pushes commits, or publishes documentation. A failed validation or audit blocks both the dry-run artifact and publication.
