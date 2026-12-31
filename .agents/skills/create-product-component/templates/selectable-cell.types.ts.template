@@ -1,0 +1,11 @@
+import type { ReactNode } from 'react';
+
+export interface SelectableCellProps {
+  id: string;
+  title: string;
+  detail?: string;
+  icon?: ReactNode;
+  selected: boolean;
+  disabled?: boolean;
+  onSelect: (id: string) => void;
+}
