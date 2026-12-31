@@ -1,10 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { choose } from './choose';
 
 const out = process.env.SAMBL_ARTIFACT_DIR;
 
-test('renders the default Button with native interaction states', async ({ page }) => {
+async function audit(page: Page) {
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+}
+
+test('renders the default Button and its pointer states', async ({ page }) => {
   await page.goto('/actions/button');
   const playground = page.getByRole('region', { name: 'Playground' });
   for (const [axis, value] of [
@@ -22,32 +26,35 @@ test('renders the default Button with native interaction states', async ({ page 
   await expect(button).toHaveClass(/button__root--intent_brand/);
   await expect(button).toHaveCSS('background-color', 'rgb(226, 74, 60)');
   await expect(button.locator('.button__content')).toHaveCSS('color', 'rgb(0, 0, 0)');
-  const check = async () =>
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await check();
+  await audit(page);
   if (out) await page.screenshot({ path: `${out}/reference-button-normal.png` });
   await button.hover();
   await expect(button).toHaveCSS('background-color', 'rgb(253, 84, 68)');
   if (out) await page.screenshot({ path: `${out}/reference-button-hover.png` });
-  await check();
+  await audit(page);
   await page.mouse.down();
   await expect(button).toHaveCSS('background-color', 'rgb(209, 68, 55)');
-  await check();
+  await audit(page);
   await page.mouse.up();
-  await page.mouse.move(0, 0);
+});
+
+test('shows a focus ring for keyboard input and announces a disabled Button', async ({ page }) => {
+  await page.goto('/actions/button');
+  const button = page.frameLocator('iframe').getByRole('button', { name: 'Save changes' });
+  await expect(button).toBeVisible();
   await page.keyboard.press('Tab');
   await button.focus();
   await expect(button).toBeFocused();
   await expect(button.locator('.button__focus-ring')).toHaveCSS('border-top-width', '2px');
   await expect(button.locator('.button__focus-ring')).toHaveCSS('opacity', '1');
-  await check();
+  await audit(page);
   await button.press('Space');
   await button.evaluate((element) => {
     if (element instanceof HTMLButtonElement) element.disabled = true;
   });
   await expect(button).toBeDisabled();
   await expect(button).not.toHaveCSS('background-color', 'rgb(226, 74, 60)');
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await audit(page);
 });
 
 test('a constrained Button truncates only its label and keeps both icons visible', async ({

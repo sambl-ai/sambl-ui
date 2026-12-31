@@ -78,6 +78,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* System font metrics differ across platforms. Keep the chosen option readable. */
+.ui-playground-controls .ui-choice-trigger {
+  height: auto;
+  padding-block: 4px;
+}
+.ui-playground-controls
+  .ui-choice-trigger
+  :is([data-sambl-button-label], [data-part="value-text"]) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
 .ui-choice-trigger [data-part="indicator"] {
   flex: none;
   align-self: center;
