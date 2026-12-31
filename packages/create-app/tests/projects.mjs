@@ -7,9 +7,11 @@ import { fileURLToPath } from 'node:url';
 export const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' });
 
 export async function forEachProject(
-  { packs: directory, manager = 'pnpm', 'cli-archive': cliArchive },
+  { packs: directory, manager = 'pnpm', 'cli-archive': cliArchive, template: selectedTemplate },
   check,
 ) {
+  if (selectedTemplate !== undefined && !['next', 'tanstack'].includes(selectedTemplate))
+    throw new Error('Choose next or tanstack for --template');
   const packs = directory
     ? resolve(directory)
     : (await import('../../../tooling/scripts/pack-ui.mjs')).destination;
@@ -25,7 +27,7 @@ export async function forEachProject(
       ['-xzf', cliArchive ? resolve(cliArchive) : `sambl-create-app-${version}.tgz`],
       work,
     );
-    for (const template of ['next', 'tanstack']) {
+    for (const template of selectedTemplate ? [selectedTemplate] : ['next', 'tanstack']) {
       for (const layout of ['single', 'monorepo']) {
         const project = join(work, `${template}-${layout}`);
         run(process.execPath, [

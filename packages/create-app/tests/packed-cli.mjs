@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { adaptTemplateContent, isAdaptedTemplateFile } from '../src/commands.mjs';
 import { isRepositoryFile } from '../src/scaffold.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
+const { values } = parseArgs({ options: { packs: { type: 'string' } } });
+assert(
+  values.packs === undefined || isAbsolute(values.packs),
+  '--packs must be an absolute directory',
+);
 const temporary = await mkdtemp(join(tmpdir(), 'sambl-create-pack-'));
 const unpacked = join(temporary, 'unpacked');
 
@@ -23,15 +29,14 @@ function run(command, args, cwd = temporary) {
 
 try {
   const packageManifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-  run('pnpm', ['pack', '--pack-destination', temporary], packageRoot);
+  const archive = join(
+    values.packs ?? temporary,
+    `sambl-create-app-${packageManifest.version}.tgz`,
+  );
+  if (values.packs) await access(archive);
+  else run('pnpm', ['pack', '--pack-destination', temporary], packageRoot);
   await mkdir(unpacked);
-  run('tar', [
-    '-xzf',
-    join(temporary, `sambl-create-app-${packageManifest.version}.tgz`),
-    '-C',
-    unpacked,
-    '--strip-components=1',
-  ]);
+  run('tar', ['-xzf', archive, '-C', unpacked, '--strip-components=1']);
   const root = JSON.parse(await readFile(join(unpacked, 'package.json'), 'utf8'));
   assert.equal(root.name, '@sambl/create-app');
   assert.equal(root.bin['create-app'], './bin/create-app.mjs');

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  access,
   mkdir,
   mkdtemp,
-  readdir,
   readFile,
   realpath,
   rm,
@@ -11,11 +11,18 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const configRoot = join(root, '../ui-config');
+const contractRoot = join(root, '../token-contract');
+const { values } = parseArgs({ options: { packs: { type: 'string' } } });
+assert(
+  values.packs === undefined || isAbsolute(values.packs),
+  '--packs must be an absolute directory',
+);
 const temporary = await mkdtemp(join(tmpdir(), 'sambl-ui-consumer-'));
 
 function run(command, args, cwd) {
@@ -26,12 +33,12 @@ function run(command, args, cwd) {
 }
 
 async function unpack(packageRoot, destination, packs) {
-  const before = new Set(await readdir(packs));
-  run('pnpm', ['pack', '--pack-destination', packs], packageRoot);
-  const archive = (await readdir(packs)).find((name) => name.endsWith('.tgz') && !before.has(name));
-  if (!archive) throw new Error(`pnpm pack produced no archive for ${packageRoot}`);
+  const { name, version } = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
+  const archive = join(packs, `${name.slice(1).replace('/', '-')}-${version}.tgz`);
+  if (values.packs) await access(archive);
+  else run('pnpm', ['pack', '--pack-destination', packs], packageRoot);
   await mkdir(destination, { recursive: true });
-  run('tar', ['-xzf', join(packs, archive), '--strip-components=1', '-C', destination], temporary);
+  run('tar', ['-xzf', archive, '--strip-components=1', '-C', destination], temporary);
 }
 
 async function linkDependency(name, owner = root) {
@@ -41,18 +48,22 @@ async function linkDependency(name, owner = root) {
 }
 
 try {
-  const packs = join(temporary, 'packs');
+  const packs = values.packs ?? join(temporary, 'packs');
   const modules = join(temporary, 'node_modules');
-  await mkdir(packs);
+  if (!values.packs) await mkdir(packs);
   await unpack(root, join(modules, '@sambl/ui'), packs);
   await unpack(configRoot, join(modules, '@sambl/ui-config'), packs);
+  if (values.packs) await unpack(contractRoot, join(modules, '@sambl/token-contract'), packs);
   for (const dependency of ['react', 'react-dom', '@ark-ui/react', '@types/react']) {
     await linkDependency(dependency);
   }
   await linkDependency('vite', configRoot);
   const compiler = join(modules, '@sambl/ui-config');
   const { dependencies } = JSON.parse(await readFile(join(compiler, 'package.json'), 'utf8'));
-  for (const name of Object.keys(dependencies)) await linkDependency(name, configRoot);
+  for (const name of Object.keys(dependencies)) {
+    if (values.packs && name === '@sambl/token-contract') continue;
+    await linkDependency(name, configRoot);
+  }
   const manifest = JSON.parse(await readFile(join(modules, '@sambl/ui/dist/ui-code-api.json')));
   const packedPackage = JSON.parse(await readFile(join(modules, '@sambl/ui/package.json')));
   assert.deepEqual(manifest.package, {
