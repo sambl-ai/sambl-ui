@@ -54,8 +54,8 @@ for (const name of ['modal', 'popup', 'fullscreen'])
     await expect(open).toBeFocused();
   });
 
-test('opens a menu below its trigger in both themes', async ({ page }) => {
-  for (const name of ['select', 'dropdown']) {
+for (const name of ['select', 'dropdown']) {
+  test(`opens the ${name} menu below its trigger in both themes`, async ({ page }) => {
     await page.goto(`${componentRoute(name)}`);
     const frame = page.frameLocator('iframe');
     for (const dark of [false, true]) {
@@ -76,5 +76,5 @@ test('opens a menu below its trigger in both themes', async ({ page }) => {
       await page.keyboard.press('Escape');
       await expect(menu).not.toBeVisible();
     }
-  }
-});
+  });
+}

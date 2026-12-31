@@ -162,6 +162,39 @@ test('keeps playground values visible at desktop layout boundaries', async ({ pa
   }
 });
 
+test('wraps a wider system font within the selected value without losing the indicator', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1001, height: 850 });
+  await page.goto('/fields/field');
+  await page.addStyleTag({
+    content: '.ui-playground-controls [data-part="value-text"] { letter-spacing: 3px }',
+  });
+  await checkSelections(page);
+  const trigger = page
+    .locator('.ui-playground-controls .ui-choice-trigger')
+    .filter({ hasText: 'Component default' })
+    .first();
+  const label = trigger.locator('[data-sambl-button-label]');
+  await expect(label).toBeVisible();
+  const wrapped = await label.evaluate((element) => {
+    const trigger = element.closest('button');
+    const indicator = trigger?.querySelector('[data-part="indicator"]');
+    if (!trigger || !indicator) throw new Error('Expected a select button and indicator');
+    const rect = element.getBoundingClientRect();
+    const outer = trigger.getBoundingClientRect();
+    const icon = indicator.getBoundingClientRect();
+    return (
+      rect.height > Number.parseFloat(getComputedStyle(element).lineHeight) &&
+      rect.top >= outer.top &&
+      rect.bottom <= outer.bottom &&
+      rect.right <= icon.left &&
+      icon.right <= outer.right
+    );
+  });
+  expect(wrapped).toBe(true);
+});
+
 test.describe('touch navigation', () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 810 } });
   test('keeps narrow playground selections readable', async ({ page }) => {

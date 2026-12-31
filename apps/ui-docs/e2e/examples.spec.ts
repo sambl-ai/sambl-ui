@@ -241,21 +241,25 @@ test('fits external reveal actions in every Field size without changing input he
   await expect(frame.getByRole('button', { name: 'Show password' })).toBeEnabled();
 });
 
-test('disabled fields keep their visible helper and error descriptions legible', async ({
-  page,
-}) => {
+test('the field example picker stays accessible while its options are open', async ({ page }) => {
   await page.goto('/fields/field');
-  const frame = page.frameLocator('iframe');
   await page.getByRole('combobox', { name: 'Example', exact: true }).click();
   const options = page.getByRole('region', { name: 'Example options' });
   await expect(options.getByRole('option', { name: 'phone', exact: true })).toBeVisible();
   await audit(page);
   await options.getByRole('option', { name: 'phone', exact: true }).click();
   await expect(options).toBeHidden();
-  await page.getByRole('checkbox', { name: 'Disabled', exact: true }).press('Space');
-  for (const theme of ['light', 'dark']) {
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`disabled fields keep their helper and error descriptions legible in ${theme}`, async ({
+    page,
+  }) => {
+    await page.goto('/fields/field');
+    const frame = page.frameLocator('iframe');
     if (theme === 'dark') await page.getByRole('button', { name: 'Dark theme' }).click();
     await choose(page, 'Example', 'phone');
+    await page.getByRole('checkbox', { name: 'Disabled', exact: true }).press('Space');
     await expect(frame.getByRole('textbox', { name: 'Phone number' })).toBeDisabled();
     await expect(frame.getByText('Include your country code.')).toBeVisible();
     await audit(page);
@@ -263,8 +267,8 @@ test('disabled fields keep their visible helper and error descriptions legible',
     await expect(frame.getByRole('textbox', { name: 'Project name' })).toBeDisabled();
     await expect(frame.getByText('Use at least three characters.')).toBeVisible();
     await audit(page);
-  }
-});
+  });
+}
 test('comparison gives each snackbar region a distinct name and an independent action', async ({
   page,
 }) => {
