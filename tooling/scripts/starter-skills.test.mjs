@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { source, templateFiles } from '../../packages/create-sambl-app/scripts/template-source.mjs';
-import { scaffold } from '../../packages/create-sambl-app/src/scaffold.mjs';
+import { source, templateFiles } from '../../packages/create-app/scripts/template-source.mjs';
+import { scaffold } from '../../packages/create-app/src/scaffold.mjs';
 
 const names = [
   'create-component',

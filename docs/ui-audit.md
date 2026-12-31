@@ -19,14 +19,14 @@ in the measurement because they execute in applications. CLI source is also incl
 zero-coverage modules are visible in `ui:coverage:review` and still count toward the 85%
 gate. Coverage cannot establish whether an asset or a source module is unused.
 
-`ui:unused` does not read coverage reports. It builds a source import graph with dependency-cruiser for the five libraries and `create-sambl-app`. It starts from each package's tsdown entries, manifest exports, bin commands, and build or generator scripts. The graph includes re-exports, type-only edges and resolvable dynamic imports. The command also runs TypeScript with `--noUnusedLocals` and `--noUnusedParameters` in the five TypeScript libraries. A missing declared entry or an unresolved local source import fails the command. It reports unreachable tracked source files for review without deleting them.
+`ui:unused` does not read coverage reports. It builds a source import graph with dependency-cruiser for the five libraries and `@sambl/create-app`. It starts from each package's tsdown entries, manifest exports, bin commands, and build or generator scripts. The graph includes re-exports, type-only edges and resolvable dynamic imports. The command also runs TypeScript with `--noUnusedLocals` and `--noUnusedParameters` in the five TypeScript libraries. A missing declared entry or an unresolved local source import fails the command. It reports unreachable tracked source files for review without deleting them.
 
 ## Starter checks
 
-Run `pnpm --filter create-sambl-app test:coverage` to measure the executable CLI
+Run `pnpm --filter @sambl/create-app test:coverage` to measure the executable CLI
 under `bin/` and `src/` with the Node test runner. Lines, branches, and functions
 each have an 85% threshold. The template files are inputs to this program. Run
-`pnpm --filter create-sambl-app test:pack` to verify the files shipped to consumers.
+`pnpm --filter @sambl/create-app test:pack` to verify the files shipped to consumers.
 
 Run `pnpm test:coverage` in each generated application or at its Turborepo root.
 Vitest checks lines, statements, branches, and functions separately at 85%. The

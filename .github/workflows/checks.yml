@@ -32,8 +32,8 @@ jobs:
       - run: pnpm test:agents
       - run: pnpm ui:coverage
       - run: pnpm ui:unused
-      - run: pnpm --filter create-sambl-app test:coverage
+      - run: pnpm --filter @sambl/create-app test:coverage
       - run: pnpm --filter @sambl/icons-generator test:pack
-      - run: pnpm --filter create-sambl-app test:pack
+      - run: pnpm --filter @sambl/create-app test:pack
       - run: pnpm --filter @sambl/ui test:consumer
       - run: pnpm --filter @sambl/ui-storybook build

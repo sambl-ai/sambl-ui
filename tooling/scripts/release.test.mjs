@@ -36,7 +36,7 @@ async function fixture(t) {
     await writeFile(join(packageRoot, 'package.json'), JSON.stringify(manifest));
     await writeFile(join(packageRoot, 'README.md'), name);
     await writeFile(join(packageRoot, 'LICENSE'), 'MIT');
-    if (folder === 'create-sambl-app') {
+    if (folder === 'create-app') {
       const templateDependencies = Object.fromEntries(
         ['@sambl/token-contract', '@sambl/ui-config', '@sambl/ui', '@sambl/icons'].map(
           (dependency) => [dependency, version],
@@ -76,6 +76,9 @@ test('checks six packed archives and immutable hashes', async (t) => {
   const { directory, entries } = await fixture(t);
   assert.deepEqual((await checkRelease(directory, commit)).packages, entries);
   assert.deepEqual(await inspectRelease(directory), entries);
+  assert.equal(entries.at(-1)?.name, '@sambl/create-app');
+  assert.equal(entries.at(-1)?.file, `sambl-create-app-${version}.tgz`);
+  assert(entries.every(({ name }) => name.startsWith('@sambl/')));
   await writeFile(join(directory, entries[0].file), 'changed after verification');
   await assert.rejects(checkRelease(directory, commit));
 });

@@ -4,7 +4,7 @@ The `Prepare and publish npm packages` GitHub Actions workflow is manual. Its de
 
 ## Package versions and order
 
-Commit the intended versions in each package manifest before starting the workflow. The six archives are published in dependency order: `@sambl/token-contract`, `@sambl/ui-config`, `@sambl/icons-generator`, `@sambl/ui`, `@sambl/icons`, then `create-sambl-app`. The CLI template must reference the exact committed versions of its four direct Sambl dependencies: token-contract, ui-config, ui, and icons. It does not directly depend on icons-generator.
+Commit the intended versions in each package manifest before starting the workflow. The six archives are published in dependency order: `@sambl/token-contract`, `@sambl/ui-config`, `@sambl/icons-generator`, `@sambl/ui`, `@sambl/icons`, then `@sambl/create-app`. The CLI template must reference the exact committed versions of its four direct Sambl dependencies: token-contract, ui-config, ui, and icons. It does not directly depend on icons-generator.
 
 The workspace uses the [pnpm beforePacking hook](https://pnpm.io/10.x/pnpmfile#hooksbeforepackingpkg-pkg--promisepkg) to omit development dependencies from archives. This keeps the private TypeScript configuration local and prevents differences in dependency ordering from changing archive checksums on a retry. Runtime and peer dependencies remain intact.
 
@@ -18,10 +18,10 @@ For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist
 
 > npm is [targeting February 28, 2027](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/) to retire direct publishing with tokens that bypass 2FA. The workflow's `bootstrap` option depends on that temporary capability. Check the current policy before using it. Once it is retired, have an authorized maintainer publish the verified archives interactively with 2FA in the order above to register any missing names, then configure OIDC. Regular OIDC releases do not use a token.
 
-For new package names, start with a short-lived [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/). Use a dedicated publisher account with only the necessary package access.
+For new package names, start with a short-lived [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/). Create it shortly before the release from an npm account allowed to publish new packages in the Sambl organization. A descriptive token name is `sambl-ui-initial-publish`.
 
-1. Under **Packages and scopes**, select **Read and write (publish and stage)**. The **Organizations** permission only manages organization settings.
-2. Cover both the `@sambl` scope and the unscoped `create-sambl-app` package. A scope-only token cannot publish the CLI. If the new name cannot be selected yet, use **All Packages** on the limited publisher account for this first release.
+1. Under **Packages and scopes**, select **Read and write (publish and stage)**. Keep **Organizations** at **No access**. Organization administration is separate from package publishing.
+2. Choose **Only select packages and scopes** and select **@sambl**. This covers all six packages, including `@sambl/create-app`. Set expiration to the shortest practical period, such as one day.
 3. For this unattended direct publish, select **Bypass two-factor authentication** if your organization permits it. Keep account 2FA enabled. Store the token only as a secret and revoke it after the first successful release.
 
 In GitHub, open **sambl-ai/sambl-ui → Settings → Environments → npm**. Create the `npm` environment and add `NPM_BOOTSTRAP_TOKEN` as an environment secret. Restrict the environment to the `main` branch. Configure required reviewers if your GitHub plan supports them. No GitHub repository variables are required for npm. See the [documentation pipeline](docs-pipeline.md) for its optional site origin. If environment secrets are unavailable, a repository secret with the same name is also resolved by the workflow, but the `npm` environment remains part of the publish job.
@@ -30,7 +30,7 @@ Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBL
 
 ## Subsequent publications with OIDC
 
-On npm, open the settings for **each** of the six packages and add a GitHub Actions trusted publisher with organization `sambl-ai`, repository `sambl-ui`, workflow file `publish.yml`, and environment `npm`. Under **Allowed actions**, explicitly enable **npm publish** for direct publication. The default permission to stage a release alone is insufficient. Do this for `create-sambl-app` as well as the five `@sambl` packages. These identifiers must match exactly. npm requires a newly configured trusted publisher to make its first publish within two days of configuration. The workflow uses Node 26 and npm CLI 11.21.3 for [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers/) and [dist-tags](https://docs.npmjs.com/adding-dist-tags-to-packages/).
+On npm, open the settings for **each** of the six packages and add a GitHub Actions trusted publisher with organization `sambl-ai`, repository `sambl-ui`, workflow file `publish.yml`, and environment `npm`. Under **Allowed actions**, explicitly enable **npm publish** for direct publication. The default permission to stage a release alone is insufficient. These identifiers must match exactly. npm requires a newly configured trusted publisher to make its first publish within two days of configuration. The workflow uses Node 26 and npm CLI 11.21.3 for [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers/) and [dist-tags](https://docs.npmjs.com/adding-dist-tags-to-packages/).
 
 Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `oidc`. The publish job requests GitHub's `id-token: write` permission; the unprivileged verification job has only `contents: read`. There is no long-lived npm token in this mode. npm provenance attestations are not required because this repository is private and npm does not currently support provenance from private GitHub repositories.
 

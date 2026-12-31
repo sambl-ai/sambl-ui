@@ -66,19 +66,19 @@ jobs:
           pnpm audit --audit-level=low
           pnpm --filter @sambl/icons-generator test:pack
           pnpm --filter @sambl/ui test:consumer
-          pnpm --filter create-sambl-app test:pack
+          pnpm --filter @sambl/create-app test:pack
       - name: Pack six packages and verify dependency versions
         shell: bash
         run: |
           set -euo pipefail
           packs="$(pnpm -s ui:pack | tail -n 1)"
-          pnpm -C packages/create-sambl-app pack --pack-destination "$packs"
+          pnpm -C packages/create-app pack --pack-destination "$packs"
           node tooling/scripts/release-plan.mjs prepare "$packs" "$GITHUB_SHA"
           node tooling/scripts/release-publish.mjs plan "$packs" "$GITHUB_SHA" "${{ inputs.dist_tag }}"
           mkdir -p release
           cp "$packs"/*.tgz "$packs"/release-plan.json "$packs"/manifest.json release/
       - name: Verify packed starter projects
-        run: pnpm --filter create-sambl-app test:templates --packs "$PWD/release" --cli-archive "$PWD"/release/create-sambl-app-*.tgz
+        run: pnpm --filter @sambl/create-app test:templates --packs "$PWD/release" --cli-archive "$PWD"/release/sambl-create-app-*.tgz
       - name: Upload inspected archives
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -4,14 +4,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const folders = [
-  'token-contract',
-  'ui-config',
-  'icons-generator',
-  'ui',
-  'icons',
-  'create-sambl-app',
-];
+const folders = ['token-contract', 'ui-config', 'icons-generator', 'ui', 'icons', 'create-app'];
 const sourceFile = /\.[cm]?[jt]sx?$/;
 const testFile = /(?:\/__tests__\/|\.(?:test|spec|check|smoke)\.[cm]?[jt]sx?$)/;
 
@@ -159,10 +152,10 @@ async function packageAudit(folder) {
   const files = trackedFiles(folder);
   const templateAssets = files.filter((file) => file.startsWith(`${prefix}templates/`)).length;
   if (
-    folder === 'create-sambl-app' &&
+    folder === 'create-app' &&
     (!templateAssets || !manifest.files?.includes('packed-templates'))
   ) {
-    throw new Error('create-sambl-app must package its tracked template assets');
+    throw new Error('@sambl/create-app must package its tracked template assets');
   }
   const roots = await entryRoots(folder, manifest);
   const testRoots = readScriptRoots(manifest, prefix, true);

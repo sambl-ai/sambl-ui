@@ -10,7 +10,7 @@ pnpm add @sambl/ui @sambl/ui-config
 
 ## Файлы проекта
 
-Подключите [Vite](#автоматическая-сборка-в-vite) через `samblUi()` или [Next.js](./ui-config-next.md) через `withSamblUi()`. Оба варианта готовы в [стартовых проектах](../packages/create-sambl-app/templates/README.md). Для своего дизайна один раз выполните [инициализацию](./ui-config-init.md) из корня приложения.
+Подключите [Vite](#автоматическая-сборка-в-vite) через `samblUi()` или [Next.js](./ui-config-next.md) через `withSamblUi()`. Оба варианта готовы в [стартовых проектах](../packages/create-app/templates/README.md). Для своего дизайна один раз выполните [инициализацию](./ui-config-init.md) из корня приложения.
 
 ```sh
 pnpm sambl-ui-config init ./project.contract.json

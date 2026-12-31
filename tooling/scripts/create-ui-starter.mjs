@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
-import { source, templateFiles } from '../../packages/create-sambl-app/scripts/template-source.mjs';
-import { scriptCommand } from '../../packages/create-sambl-app/src/commands.mjs';
-import { scaffold } from '../../packages/create-sambl-app/src/scaffold.mjs';
+import { source, templateFiles } from '../../packages/create-app/scripts/template-source.mjs';
+import { scriptCommand } from '../../packages/create-app/src/commands.mjs';
+import { scaffold } from '../../packages/create-app/src/scaffold.mjs';
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,

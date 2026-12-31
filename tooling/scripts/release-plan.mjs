@@ -12,7 +12,7 @@ export const packageOrder = [
   ['icons-generator', '@sambl/icons-generator'],
   ['ui', '@sambl/ui'],
   ['icons', '@sambl/icons'],
-  ['create-sambl-app', 'create-sambl-app'],
+  ['create-app', '@sambl/create-app'],
 ];
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -96,7 +96,7 @@ function validateInternalDependencies(manifests, templateManifests) {
       }
     }
   }
-  assert.equal(manifests.at(-1)?.name, 'create-sambl-app');
+  assert.equal(manifests.at(-1)?.name, '@sambl/create-app');
   const required = ['@sambl/token-contract', '@sambl/ui-config', '@sambl/ui', '@sambl/icons'];
   for (const [index, template] of templateManifests.entries()) {
     const dependencies = Object.keys(template.dependencies ?? {}).filter((name) =>
@@ -142,7 +142,7 @@ export async function inspectRelease(directory, { checkSource = false } = {}) {
     const manifest = validateManifest(archiveManifest(archive), folder, name);
     assert.equal(manifest.version, version);
     if (source) validateManifest(source, folder, name, { packed: false });
-    if (folder === 'create-sambl-app') {
+    if (folder === 'create-app') {
       templateManifests = archiveTemplates(archive);
       if (checkSource) {
         for (const [index, template] of ['next', 'tanstack'].entries()) {
