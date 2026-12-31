@@ -34,11 +34,13 @@ for (const name of names) {
   assert.doesNotMatch(shared, /\/Users\/|gitlab\.|dumbcoding|sambl-app\/apps\/web/iu);
   await checkLinks(sharedPath, shared);
 
-  const pointerPath = `.claude/skills/${name}/SKILL.md`;
-  const pointer = await file(pointerPath);
-  assert.match(pointer, new RegExp(`^---\\nname: ${name}\\ndescription: [^\\n]+\\n---\\n`, 'u'));
-  assert.match(pointer, new RegExp(`\\.agents/skills/${name}/SKILL\\.md`, 'u'));
-  await checkLinks(pointerPath, pointer);
+  for (const client of ['.claude', '.cursor']) {
+    const pointerPath = `${client}/skills/${name}/SKILL.md`;
+    const pointer = await file(pointerPath);
+    assert.match(pointer, new RegExp(`^---\\nname: ${name}\\ndescription: [^\\n]+\\n---\\n`, 'u'));
+    assert.match(pointer, new RegExp(`\\.agents/skills/${name}/SKILL\\.md`, 'u'));
+    await checkLinks(pointerPath, pointer);
+  }
 }
 
 for (const path of [
@@ -54,4 +56,6 @@ for (const path of [
 
 assert.equal(await file('CLAUDE.md'), '@AGENTS.md\n');
 await checkLinks('docs/ui-skills.md', await file('docs/ui-skills.md'));
-console.log(`Validated ${names.length} Sambl UI skills, Claude pointers and product examples.`);
+console.log(
+  `Validated ${names.length} Sambl UI skills, Claude and Cursor pointers and product examples.`,
+);

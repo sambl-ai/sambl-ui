@@ -1,6 +1,6 @@
 # Skills for Sambl UI development
 
-This repository keeps shared agent skills in `.agents/skills/`. The `.claude/skills/` entries link to those same instructions. Codex profiles live in `.codex/agents/`. `pnpm test:agents` checks that the skill files and their referenced examples remain present.
+This repository keeps shared agent skills in `.agents/skills/`. The `.claude/skills/` and `.cursor/skills/` entries link to those same instructions. Codex profiles live in `.codex/agents/`. `pnpm test:agents` checks that the skill files and their referenced examples remain present.
 
 | Skill | Use it for |
 | --- | --- |
