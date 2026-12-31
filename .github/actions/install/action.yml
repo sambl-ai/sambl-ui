@@ -1,5 +1,18 @@
 name: Install the Sambl UI workspace
 description: Use the pinned Node and pnpm versions and the committed lockfile
+inputs:
+  cache:
+    description: Restore the pnpm store and Turbo task cache between runs
+    required: false
+    default: 'true'
+  turbo_cache:
+    description: Restore the Turbo task cache when this job runs builds or tests
+    required: false
+    default: 'true'
+  cache_scope:
+    description: Distinguish matrix jobs that use different cache inputs
+    required: false
+    default: 'default'
 runs:
   using: composite
   steps:
@@ -7,9 +20,31 @@ runs:
       with:
         node-version: 26.15.1
         package-manager-cache: false
-    - name: Install dependencies
+    - name: Install the pinned pnpm version
       shell: bash
       run: |
         set -euo pipefail
         npm install --global --ignore-scripts --no-audit --no-fund pnpm@10.28.2
+        echo "PNPM_STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+    - name: Restore pnpm store
+      if: inputs.cache == 'true'
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+      with:
+        path: ${{ env.PNPM_STORE_PATH }}
+        key: pnpm-store-${{ runner.os }}-node26-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          pnpm-store-${{ runner.os }}-node26-pnpm10-
+    - name: Restore Turbo task cache
+      if: inputs.cache == 'true' && inputs.turbo_cache == 'true'
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-node26-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.job }}-${{ inputs.cache_scope }}-${{ github.sha }}-${{ github.run_id }}
+        restore-keys: |
+          turbo-${{ runner.os }}-node26-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.job }}-${{ inputs.cache_scope }}-${{ github.sha }}-
+          turbo-${{ runner.os }}-node26-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.job }}-${{ inputs.cache_scope }}-
+    - name: Install dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
         pnpm install --frozen-lockfile --strict-peer-dependencies
