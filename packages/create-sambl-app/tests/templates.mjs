@@ -2,7 +2,11 @@ import { parseArgs } from 'node:util';
 import { forEachProject, run } from './projects.mjs';
 
 const { values } = parseArgs({
-  options: { packs: { type: 'string' }, e2e: { type: 'boolean' } },
+  options: {
+    'cli-archive': { type: 'string' },
+    packs: { type: 'string' },
+    e2e: { type: 'boolean' },
+  },
 });
 
 await forEachProject(values, ({ project }) => {

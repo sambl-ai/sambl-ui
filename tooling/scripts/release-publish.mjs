@@ -37,6 +37,18 @@ export async function publishedVersion(entry, directory, fetchVersion = fetch) {
   return true;
 }
 
+async function assertPublishedTag(entry, tag, lookup) {
+  const response = await lookup(`${registry}/${encodeURIComponent(entry.name)}/${tag}`, {
+    headers: { accept: 'application/json' },
+    cache: 'no-store',
+  });
+  const metadata = response.status === 200 ? await response.json() : undefined;
+  assert(
+    metadata?.name === entry.name && metadata.version === entry.version,
+    `Check npm dist-tag ${tag} for ${entry.name}@${entry.version} before retrying. No tags were changed.`,
+  );
+}
+
 export function assertPublishContext(commit, context = process.env) {
   assert.equal(context.GITHUB_REPOSITORY, 'sambl-ai/sambl-ui');
   assert.equal(context.GITHUB_REF, 'refs/heads/main');
@@ -58,7 +70,9 @@ export async function releasePackages({
   const lookup = fetchVersion ?? fetch;
   const states = [];
   for (const entry of plan.packages) {
-    states.push(await publishedVersion(entry, directory, lookup));
+    const exists = await publishedVersion(entry, directory, lookup);
+    if (exists) await assertPublishedTag(entry, tag, lookup);
+    states.push(exists);
   }
   const pending = plan.packages.filter((_, index) => !states[index]);
   if (!publish) return { pending, existing: plan.packages.length - pending.length };
@@ -82,6 +96,7 @@ export async function releasePackages({
       await new Promise((done) => setTimeout(done, 2000));
     }
     assert(available, `Registry did not expose ${entry.name}@${entry.version} after publication`);
+    await assertPublishedTag(entry, tag, lookup);
   }
   return { pending, existing: plan.packages.length - pending.length };
 }

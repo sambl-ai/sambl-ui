@@ -140,6 +140,11 @@ test('plans a release and detects changed versions on retry', async (t) => {
   assert.equal(await publishedVersion(first, directory, lookup), true);
   const retry = await releasePackages({ directory, commit, tag: 'beta', fetchVersion: lookup });
   assert.equal(retry.existing, 1);
+  const missingTag = (url) => (url.endsWith('/next') ? { status: 404 } : lookup(url));
+  await assert.rejects(
+    releasePackages({ directory, commit, tag: 'next', fetchVersion: missingTag }),
+    /Check npm dist-tag next/,
+  );
   statuses.get(first.name).dist.integrity = 'sha512-mismatch';
   await assert.rejects(
     releasePackages({ directory, commit, tag: 'beta', fetchVersion: lookup }),

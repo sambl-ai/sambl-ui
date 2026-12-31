@@ -195,5 +195,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     mode === 'prepare'
       ? await prepareRelease(resolve(directory), commit)
       : await checkRelease(resolve(directory), commit);
-  console.log(`${mode}d ${plan.packages.length} release archives from ${plan.commit}`);
+  console.log(
+    `${mode === 'prepare' ? 'Prepared' : 'Checked'} ${plan.packages.length} release archives from ${plan.commit}`,
+  );
 }

@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 export const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' });
 
-export async function forEachProject({ packs: directory, manager = 'pnpm' }, check) {
+export async function forEachProject(
+  { packs: directory, manager = 'pnpm', 'cli-archive': cliArchive },
+  check,
+) {
   const packs = directory
     ? resolve(directory)
     : (await import('../../../tooling/scripts/pack-ui.mjs')).destination;
@@ -16,8 +19,12 @@ export async function forEachProject({ packs: directory, manager = 'pnpm' }, che
 
   try {
     const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-    run('pnpm', ['pack', '--pack-destination', work], root);
-    run('tar', ['-xzf', `create-sambl-app-${version}.tgz`], work);
+    if (!cliArchive) run('pnpm', ['pack', '--pack-destination', work], root);
+    run(
+      'tar',
+      ['-xzf', cliArchive ? resolve(cliArchive) : `create-sambl-app-${version}.tgz`],
+      work,
+    );
     for (const template of ['next', 'tanstack']) {
       for (const layout of ['single', 'monorepo']) {
         const project = join(work, `${template}-${layout}`);
