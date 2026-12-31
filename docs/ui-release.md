@@ -20,7 +20,7 @@ The [verification jobs](ui-audit.md#github-actions) check the same candidate in 
 
 The publish job checks the verified archives again before obtaining npm credentials. Published versions are immutable. A retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
 
-After each successful upload, the job checks the [npm package metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) for the exact version, archive integrity and selected dist-tag. It checks immediately and then every five seconds for up to two minutes per package. Only registry reads are retried. The next package waits for all three checks to pass.
+After each successful upload, the job checks the [npm package metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) for the exact version, archive integrity and selected dist-tag. It checks immediately and then every five seconds for up to five minutes per package. Only registry reads are retried. The next package starts as soon as all three checks pass. The publish job has a 40-minute limit to cover six sequential checks, setup and uploads.
 
 If verification times out after npm accepted an upload, the release may be partial. Check the published version and tag before retrying. Use **Re-run failed jobs** to reuse the verified archives on the same commit. If the release script changed, wait for **Check packages** on the updated commit and use **Run workflow** from `main` with the same versions and tag. Review any archive mismatch before proceeding.
 

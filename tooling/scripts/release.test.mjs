@@ -16,6 +16,12 @@ import {
 const commit = '0123456789abcdef0123456789abcdef01234567';
 const version = '0.1.0-beta.0';
 const releaseOrder = packageOrder.map(([, name]) => name);
+const context = {
+  GITHUB_REPOSITORY: 'sambl-ai/sambl-ui',
+  GITHUB_REF: 'refs/heads/main',
+  GITHUB_EVENT_NAME: 'workflow_dispatch',
+  GITHUB_SHA: commit,
+};
 
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'sambl-release-'));
@@ -162,9 +168,10 @@ test('plans a release and detects changed versions on retry', async (t) => {
   );
 });
 
-async function publishFixture(t) {
+async function publishFixture(t, visibilityDelayMs = 0) {
   const { directory, entries } = await fixture(t);
   const published = new Map();
+  const visibleAt = new Map();
   const names = [];
   let elapsed = 0;
   const clock = {
@@ -177,23 +184,18 @@ async function publishFixture(t) {
     const [, encoded, selector] = new URL(url).pathname.split('/');
     const name = decodeURIComponent(encoded);
     const value = published.get(name);
-    if (!value) return { status: 404 };
+    if (!value || elapsed < visibleAt.get(name)) return { status: 404 };
     if (selector) return Response.json(value);
     assert.equal(options.cache, 'no-store');
     assert(options.signal instanceof AbortSignal);
     return Response.json({ name, versions: { [version]: value }, 'dist-tags': { beta: version } });
-  };
-  const context = {
-    GITHUB_REPOSITORY: 'sambl-ai/sambl-ui',
-    GITHUB_REF: 'refs/heads/main',
-    GITHUB_EVENT_NAME: 'workflow_dispatch',
-    GITHUB_SHA: commit,
   };
   const publishArchive = async (archive, tag) => {
     assert.equal(tag, 'beta');
     const entry = entries.find(({ file }) => archive.endsWith(file));
     assert(entry);
     names.push(entry.name);
+    visibleAt.set(entry.name, elapsed + visibilityDelayMs);
     const bytes = await readFile(archive);
     published.set(entry.name, {
       name: entry.name,
@@ -242,14 +244,21 @@ test('waits for the version and tag before the next package without repeating a 
   assert.deepEqual(names, releaseOrder);
 });
 
-test('stops after two minutes when npm accepted the upload but does not expose it', async (t) => {
+test('allows a 127-second registry delay for each upload without publishing twice', async (t) => {
+  const { options, names } = await publishFixture(t, 127_000);
+  await releasePackages(options);
+  assert.equal(options.clock.now(), 130_000 * releaseOrder.length);
+  assert.deepEqual(names, releaseOrder);
+});
+
+test('stops after five minutes when npm accepted the upload but does not expose it', async (t) => {
   const { options, names, published } = await publishFixture(t);
   const fetchVersion = () => ({ status: 404 });
   await assert.rejects(
     releasePackages({ ...options, fetchVersion }),
-    /verification timed out after 120s/,
+    /verification timed out after 300s/,
   );
-  assert.equal(options.clock.now(), 120_000);
+  assert.equal(options.clock.now(), 300_000);
   assert.deepEqual(names, [releaseOrder[0]]);
   assert.equal(published.size, 1);
   // On retry the individual version URL is still stale, but the package document is current.
@@ -283,12 +292,6 @@ test('rejects a different archive immediately after publishing', async (t) => {
 test('requires a main workflow run and a prerelease tag', () => {
   validateTag('beta', [{ version }]);
   assert.throws(() => validateTag('latest', [{ version }]));
-  const context = {
-    GITHUB_REPOSITORY: 'sambl-ai/sambl-ui',
-    GITHUB_REF: 'refs/heads/main',
-    GITHUB_EVENT_NAME: 'workflow_dispatch',
-    GITHUB_SHA: commit,
-  };
   assertPublishContext(commit, context);
   assert.throws(() =>
     assertPublishContext(commit, { ...context, GITHUB_REF: 'refs/heads/feature' }),

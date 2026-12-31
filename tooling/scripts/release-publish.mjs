@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { checkRelease } from './release-plan.mjs';
 
 const registry = 'https://registry.npmjs.org';
-const visibilityTimeoutMs = 120_000;
+// The first two releases appeared in npm metadata 126–127 seconds after CLI success.
+const visibilityTimeoutMs = 5 * 60_000;
 const pollIntervalMs = 5_000;
 
 export function validateTag(tag, packages) {
@@ -88,7 +89,9 @@ async function verifiedPackageTags(entry, directory, lookup, remainingMs = 10_00
 }
 
 async function waitForPublication(entry, directory, tag, lookup, clock) {
-  const deadline = clock.now() + visibilityTimeoutMs;
+  const startedAt = clock.now();
+  const deadline = startedAt + visibilityTimeoutMs;
+  let nextLogAt = startedAt;
   const spec = `${entry.name}@${entry.version}`;
   let reason;
   for (;;) {
@@ -107,9 +110,16 @@ async function waitForPublication(entry, directory, tag, lookup, clock) {
         throw error;
       reason = error.message;
     }
-    const pause = Math.min(pollIntervalMs, deadline - clock.now());
+    const now = clock.now();
+    const pause = Math.min(pollIntervalMs, deadline - now);
     if (pause <= 0) break;
-    console.log(`Waiting for npm to expose ${spec} (${reason}).`);
+    if (now >= nextLogAt) {
+      const elapsed = Math.floor((now - startedAt) / 1000);
+      console.log(
+        `Waiting for npm to expose ${spec} (${reason}, ${elapsed}s of ${visibilityTimeoutMs / 1000}s).`,
+      );
+      nextLogAt = now + 30_000;
+    }
     await clock.sleep(pause);
   }
   throw new Error(
