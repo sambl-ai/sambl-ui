@@ -25,7 +25,11 @@ gate. Coverage cannot establish whether an asset or a source module is unused.
 
 **Check packages** runs on code, tooling, configuration and agent changes in pull requests and on `main`. It checks the dependency audit, formatting, agent instructions and release tooling, then shares the built libraries with six parallel jobs. Three groups run TypeScript and three run tests, including the CLI and the Vite integration. The type checks also cover circular imports. Changes confined to release notes or the root README skip these checks. Use **Run workflow** to check any branch manually.
 
-**Full audit** runs on Mondays at 03:23 UTC and on manual dispatch. It measures library and CLI coverage, scans unused code, runs the dependency audit, exercises packed packages and builds Storybook. The manual release workflow repeats these checks before preparing any release archives, with both dependency and build caches disabled. Neither the scheduled audit nor the push workflows have publication credentials.
+**Full audit** runs on Mondays at 03:23 UTC and on manual dispatch. It measures library and CLI coverage, scans unused code, runs the dependency audit, exercises packed packages and builds Storybook. Neither the scheduled audit nor the push workflows have publication credentials.
+
+**Prepare and publish npm packages** starts with a clean build, dependency audit, lint and tooling checks. It shares the compiled libraries and six candidate archives within that run. Nine parallel jobs cover types, unused code, tests with coverage, application integrations, packed consumers and both starter frameworks. Each library's type check also checks unused declarations. The Vite integration tests and the Storybook build run in the application job. Only the six packages listed in [the release plan](../tooling/scripts/release-plan.mjs) are eligible for publication.
+
+The release workflow disables dependency and build caches. It checks the CLI thresholds in the CLI job and collects the five library coverage summaries for the 85% gate. Any missing report fails verification. See [the release guide](ui-release.md) for artifacts and publishing.
 
 ## Starter checks
 

@@ -8,7 +8,11 @@ Commit the intended versions in each package manifest before starting the workfl
 
 The workspace uses the [pnpm beforePacking hook](https://pnpm.io/10.x/pnpmfile#hooksbeforepackingpkg-pkg--promisepkg) to omit development dependencies from archives. This keeps the private TypeScript configuration local and prevents differences in dependency ordering from changing archive checksums on a retry. Runtime and peer dependencies remain intact.
 
-The workflow checks the packed manifests, including the exact `git+https://github.com/sambl-ai/sambl-ui.git` repository URL, package directory, public access, MIT license, resolved dependency versions, README, LICENSE, and each archive's SHA-256 hash. It also checks the embedded manifest of both starter templates against the committed sources and their four pinned Sambl dependencies. It runs the full verification suite, agent tests, the [full audit](ui-audit.md#github-actions) and both starter templates. The publish job downloads only those verified archives and checks them again against the commit before obtaining npm credentials. Published versions are immutable; a retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
+The workflow packs each release candidate once from a clean checkout. It checks the manifest of each archive against its source under `packages/`, the repository URL, public access, MIT license, resolved dependencies, README and LICENSE. It also checks both starter manifests against the committed templates and their four pinned Sambl dependencies. Extra archives fail verification. The private apps under `apps/` exercise the libraries during verification. Neither app nor the private TypeScript configuration ships to npm.
+
+The [verification jobs](ui-audit.md#github-actions) check the same candidate in parallel. Each job validates the release plan against the commit and archive hashes. The CLI creates both single-app and monorepo projects from the packed Next.js and TanStack templates. After all jobs and coverage thresholds pass, `verified-npm-release` contains exactly the six tarballs and `release-plan.json`. Use this artifact for review. Intermediate build and coverage artifacts expire after one day.
+
+The publish job checks the verified archives again before obtaining npm credentials. Published versions are immutable. A retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
 
 For the first stable release, keep the default `latest` tag and version `0.1.0` for all six packages. If a retry detects a different or missing tag for an existing version, check that tag on npm before retrying. This workflow never moves an existing tag in order to skip a package.
 
@@ -41,4 +45,4 @@ Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBL
 3. Publish from `main` only after reviewing that result. GitHub's `npm` environment can provide an additional human approval gate.
 4. Confirm all six versions and their dist-tags on npm after the workflow completes. Verify both starter projects from the published CLI when the release is public.
 
-The workflow never bumps versions, creates a Git tag, pushes commits, or publishes documentation. A failed validation or audit blocks both the dry-run artifact and publication.
+The workflow never bumps versions, creates a Git tag, pushes commits, or publishes documentation. A failed validation or audit blocks both the verified artifact and publication.

@@ -117,9 +117,9 @@ function validateInternalDependencies(manifests, templateManifests) {
   }
 }
 
-async function archiveVersion(directory, name) {
+function archiveVersion(archives, name) {
   const prefix = `${name.replace(/^@/, '').replace('/', '-')}-`;
-  const files = (await readdir(directory)).filter(
+  const files = archives.filter(
     (file) =>
       file.startsWith(prefix) &&
       /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.tgz$/.test(file.slice(prefix.length)),
@@ -129,6 +129,12 @@ async function archiveVersion(directory, name) {
 }
 
 export async function inspectRelease(directory, { checkSource = false } = {}) {
+  const archives = (await readdir(directory)).filter((file) => file.endsWith('.tgz'));
+  assert.equal(
+    archives.length,
+    packageOrder.length,
+    'Expected only the six Sambl release archives',
+  );
   const entries = [];
   const manifests = [];
   let templateManifests;
@@ -136,7 +142,7 @@ export async function inspectRelease(directory, { checkSource = false } = {}) {
     const source = checkSource
       ? JSON.parse(await readFile(join(root, 'packages', folder, 'package.json'), 'utf8'))
       : undefined;
-    const version = source?.version ?? (await archiveVersion(directory, name));
+    const version = source?.version ?? archiveVersion(archives, name);
     const file = packageFile(name, version);
     const archive = join(directory, file);
     const manifest = validateManifest(archiveManifest(archive), folder, name);

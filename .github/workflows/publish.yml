@@ -37,12 +37,17 @@ concurrency:
   group: npm-release
   cancel-in-progress: false
 
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  STORYBOOK_DISABLE_TELEMETRY: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+
 jobs:
-  verify:
-    name: Verify and pack
+  pack:
+    name: Prepare six npm archives
     if: github.repository == 'sambl-ai/sambl-ui'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,23 +65,138 @@ jobs:
       - uses: ./.github/actions/install
         with:
           cache: 'false'
-      - name: Check sources and release tooling
+      - name: Check sources and dependencies
         run: |
-          pnpm verify:full
+          pnpm biome:check
+          pnpm audit --audit-level=low
+          node --test tooling/scripts/*.test.mjs
           node tooling/scripts/agent-skills-smoke-test.mjs
-      - uses: ./.github/actions/audit
       - name: Pack six packages and verify dependency versions
         shell: bash
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
         run: |
           set -euo pipefail
           packs="$(pnpm -s ui:pack | tail -n 1)"
           pnpm -C packages/create-app pack --pack-destination "$packs"
           node tooling/scripts/release-plan.mjs prepare "$packs" "$GITHUB_SHA"
-          node tooling/scripts/release-publish.mjs plan "$packs" "$GITHUB_SHA" "${{ inputs.dist_tag }}"
+          node tooling/scripts/release-publish.mjs plan "$packs" "$GITHUB_SHA" "$DIST_TAG"
           mkdir -p release
           cp "$packs"/*.tgz "$packs"/release-plan.json "$packs"/manifest.json release/
-      - name: Verify packed starter projects
-        run: pnpm --fail-if-no-match --filter @sambl/create-app test:templates --packs "$PWD/release" --cli-archive "$PWD"/release/sambl-create-app-*.tgz
+      - name: Share candidate archives and compiled libraries within this run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-${{ github.run_id }}
+          path: |
+            release/
+            packages/*/dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  check:
+    name: ${{ matrix.name }}
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Fold unused declaration checks into each library's type check.
+          - name: UI types
+            commands: pnpm --fail-if-no-match --filter @sambl/ui run typecheck --noUnusedLocals --noUnusedParameters
+          - name: Icon types
+            commands: pnpm --fail-if-no-match --filter @sambl/icons run typecheck --noUnusedLocals --noUnusedParameters
+          - name: Tooling types, circular imports and unused files
+            commands: |
+              pnpm --fail-if-no-match --workspace-concurrency=1 --filter @sambl/token-contract --filter @sambl/ui-config --filter @sambl/icons-generator run typecheck --noUnusedLocals --noUnusedParameters
+              pnpm --filter @sambl/ui generate:default
+              pnpm check:circular
+              node tooling/scripts/ui-unused.mjs
+          # Run the unit suites with coverage once. Keep the extra package checks
+          # that are outside Vitest and the prepack hooks.
+          - name: UI and icon tests
+            coverage: ui
+            commands: |
+              pnpm --fail-if-no-match --workspace-concurrency=1 --filter @sambl/ui --filter @sambl/icons run test:coverage
+              pnpm --filter @sambl/ui exec node --test scripts/generate-ui-code-api.check.mjs
+              pnpm --filter @sambl/icons exec node --test scripts/exports.test.mjs
+          - name: Config, contract and generator tests
+            coverage: tooling
+            commands: pnpm --fail-if-no-match --workspace-concurrency=1 --filter @sambl/token-contract --filter @sambl/ui-config --filter @sambl/icons-generator run test:coverage
+          - name: Docs and Storybook integration
+            commands: |
+              pnpm --fail-if-no-match --workspace-concurrency=1 --filter './apps/*' run typecheck
+              pnpm --fail-if-no-match --workspace-concurrency=1 --filter './apps/*' run test
+              pnpm --fail-if-no-match --filter @sambl/ui-storybook build
+          - name: CLI coverage and packed consumers
+            commands: |
+              pnpm --fail-if-no-match --filter @sambl/create-app test:coverage
+              pnpm --fail-if-no-match --filter @sambl/icons-generator test:pack --packs "$PWD/release"
+              pnpm --fail-if-no-match --filter @sambl/create-app test:pack --packs "$PWD/release"
+              pnpm --fail-if-no-match --filter @sambl/ui test:consumer --packs "$PWD/release"
+          - name: Next.js starter projects
+            template: next
+          - name: TanStack starter projects
+            template: tanstack
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+        with:
+          cache: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate-${{ github.run_id }}
+          path: .
+      - run: node tooling/scripts/release-plan.mjs check release "$GITHUB_SHA"
+      - name: ${{ matrix.name }}
+        if: matrix.commands
+        shell: bash
+        run: ${{ matrix.commands }}
+      - name: Verify both layouts from the packed CLI
+        if: matrix.template
+        env:
+          TEMPLATE: ${{ matrix.template }}
+        run: |
+          pnpm --fail-if-no-match --filter @sambl/create-app test:templates \
+            --packs "$PWD/release" --cli-archive "$PWD"/release/sambl-create-app-*.tgz --template "$TEMPLATE"
+      - name: Share coverage summaries
+        if: matrix.coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-coverage-${{ github.run_id }}-${{ matrix.coverage }}
+          path: packages/*/coverage/coverage-summary.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  verify:
+    name: Verify coverage and save tested archives
+    needs: [pack, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-coverage-${{ github.run_id }}-*
+          merge-multiple: true
+          path: packages
+      - run: node tooling/scripts/ui-coverage.mjs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate-${{ github.run_id }}
+          path: .
+      - run: node tooling/scripts/release-plan.mjs check release "$GITHUB_SHA"
       - name: Upload inspected archives
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -85,6 +205,7 @@ jobs:
             release/*.tgz
             release/release-plan.json
           if-no-files-found: error
+          overwrite: true
           retention-days: 7
 
   publish:

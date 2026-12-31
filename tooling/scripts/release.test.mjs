@@ -83,6 +83,12 @@ test('checks six packed archives and immutable hashes', async (t) => {
   await assert.rejects(checkRelease(directory, commit));
 });
 
+test('rejects extra application archives before the release can be verified', async (t) => {
+  const { directory } = await fixture(t);
+  await writeFile(join(directory, 'sambl-ui-storybook-0.1.0.tgz'), 'private application');
+  await assert.rejects(checkRelease(directory, commit), /only the six Sambl release archives/);
+});
+
 test('rejects stale CLI dependencies and incorrect repository metadata', async (t) => {
   const { directory, entries } = await fixture(t);
   const cli = entries.at(-1);
