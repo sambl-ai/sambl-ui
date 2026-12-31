@@ -21,6 +21,12 @@ gate. Coverage cannot establish whether an asset or a source module is unused.
 
 `ui:unused` does not read coverage reports. It builds a source import graph with dependency-cruiser for the five libraries and `@sambl/create-app`. It starts from each package's tsdown entries, manifest exports, bin commands, and build or generator scripts. The graph includes re-exports, type-only edges and resolvable dynamic imports. The command also runs TypeScript with `--noUnusedLocals` and `--noUnusedParameters` in the five TypeScript libraries. A missing declared entry or an unresolved local source import fails the command. It reports unreachable tracked source files for review without deleting them.
 
+## GitHub Actions
+
+**Check packages** runs on code, tooling, configuration and agent changes in pull requests and on `main`. It checks the dependency audit, formatting, agent instructions and release tooling, then shares the built libraries with six parallel jobs. Three groups run TypeScript and three run tests, including the CLI and the Vite integration. The type checks also cover circular imports. Changes confined to release notes or the root README skip these checks. Use **Run workflow** to check any branch manually.
+
+**Full audit** runs on Mondays at 03:23 UTC and on manual dispatch. It measures library and CLI coverage, scans unused code, runs the dependency audit, exercises packed packages and builds Storybook. The manual release workflow repeats these checks before preparing any release archives, with both dependency and build caches disabled. Neither the scheduled audit nor the push workflows have publication credentials.
+
 ## Starter checks
 
 Run `pnpm --filter @sambl/create-app test:coverage` to measure the executable CLI

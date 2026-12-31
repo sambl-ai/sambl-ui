@@ -1,0 +1,25 @@
+name: Audit Sambl UI
+description: Check coverage, source reachability, package contents and consumer builds
+runs:
+  using: composite
+  steps:
+    - name: Check dependencies
+      shell: bash
+      run: pnpm audit --audit-level=low
+    - name: Measure library and CLI coverage
+      shell: bash
+      run: |
+        pnpm ui:coverage
+        pnpm --fail-if-no-match --filter @sambl/create-app test:coverage
+    - name: Find unused files and declarations
+      shell: bash
+      run: pnpm ui:unused
+    - name: Check packed packages and consumers
+      shell: bash
+      run: |
+        pnpm --fail-if-no-match --filter @sambl/icons-generator test:pack
+        pnpm --fail-if-no-match --filter @sambl/create-app test:pack
+        pnpm --fail-if-no-match --filter @sambl/ui test:consumer
+    - name: Build Storybook
+      shell: bash
+      run: pnpm --fail-if-no-match --filter @sambl/ui-storybook build

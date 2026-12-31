@@ -58,15 +58,13 @@ jobs:
             test "$RELEASE_REF" = refs/heads/main
           fi
       - uses: ./.github/actions/install
+        with:
+          cache: 'false'
       - name: Check sources and release tooling
         run: |
           pnpm verify:full
-          pnpm test:agents
-          pnpm ui:coverage
-          pnpm audit --audit-level=low
-          pnpm --filter @sambl/icons-generator test:pack
-          pnpm --filter @sambl/ui test:consumer
-          pnpm --filter @sambl/create-app test:pack
+          node tooling/scripts/agent-skills-smoke-test.mjs
+      - uses: ./.github/actions/audit
       - name: Pack six packages and verify dependency versions
         shell: bash
         run: |
@@ -78,7 +76,7 @@ jobs:
           mkdir -p release
           cp "$packs"/*.tgz "$packs"/release-plan.json "$packs"/manifest.json release/
       - name: Verify packed starter projects
-        run: pnpm --filter @sambl/create-app test:templates --packs "$PWD/release" --cli-archive "$PWD"/release/sambl-create-app-*.tgz
+        run: pnpm --fail-if-no-match --filter @sambl/create-app test:templates --packs "$PWD/release" --cli-archive "$PWD"/release/sambl-create-app-*.tgz
       - name: Upload inspected archives
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

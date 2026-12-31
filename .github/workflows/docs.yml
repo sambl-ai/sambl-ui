@@ -2,13 +2,13 @@ name: Build UI docs
 
 on:
   pull_request:
-    paths:
+    paths: &docs-paths
       - .github/actions/install/**
       - .github/workflows/docs.yml
       - apps/ui-docs/**
       - apps/ui-storybook/public/**
       - apps/ui-storybook/tooling/bundle-smoke.mjs
-      - docs/docs-pipeline.md
+      - .pnpmfile.cjs
       - packages/icons/**
       - packages/icons-generator/**
       - packages/token-contract/**
@@ -21,23 +21,7 @@ on:
       - turbo.json
   push:
     branches: [main]
-    paths:
-      - .github/actions/install/**
-      - .github/workflows/docs.yml
-      - apps/ui-docs/**
-      - apps/ui-storybook/public/**
-      - apps/ui-storybook/tooling/bundle-smoke.mjs
-      - docs/docs-pipeline.md
-      - packages/icons/**
-      - packages/icons-generator/**
-      - packages/token-contract/**
-      - packages/tsconfig/**
-      - packages/ui/**
-      - packages/ui-config/**
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - turbo.json
+    paths: *docs-paths
   workflow_dispatch:
 
 permissions:
