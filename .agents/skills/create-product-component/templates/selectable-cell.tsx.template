@@ -1,0 +1,29 @@
+import { Cell } from '@sambl/ui';
+import type { SelectableCellProps } from './selectable-cell.types';
+
+export function SelectableCell({
+  id,
+  title,
+  detail,
+  icon,
+  selected,
+  disabled = false,
+  onSelect,
+}: SelectableCellProps) {
+  return (
+    <Cell.Root asChild size="md">
+      <button
+        type="button"
+        aria-pressed={selected}
+        disabled={disabled}
+        onClick={() => onSelect(id)}
+      >
+        {icon && <Cell.Addon aria-hidden="true">{icon}</Cell.Addon>}
+        <Cell.Content>
+          <strong>{title}</strong>
+          {detail && <span>{detail}</span>}
+        </Cell.Content>
+      </button>
+    </Cell.Root>
+  );
+}
