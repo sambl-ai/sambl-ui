@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+.output/
+.nitro/
+.tanstack/
+dist/
+*.tsbuildinfo
+src/routeTree.gen.ts
+src/sambl.d.ts
+.env*
+!.env.example
+playwright-report/
+test-results/

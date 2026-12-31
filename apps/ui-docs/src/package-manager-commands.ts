@@ -1,0 +1,83 @@
+import { useEffect, useSyncExternalStore } from 'react';
+
+export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun';
+export const packageManagers: readonly PackageManager[] = ['pnpm', 'npm', 'yarn', 'bun'];
+let selected: PackageManager = 'pnpm';
+const subscribers = new Set<() => void>();
+const storageKey = 'sambl-docs-package-manager';
+
+function subscribe(callback: () => void) {
+  subscribers.add(callback);
+  return () => subscribers.delete(callback);
+}
+function current() {
+  return selected;
+}
+function serverDefault(): PackageManager {
+  return 'pnpm';
+}
+function update(next: PackageManager) {
+  if (selected === next) return;
+  selected = next;
+  for (const callback of subscribers) callback();
+}
+export function selectPackageManager(next: PackageManager) {
+  update(next);
+  try {
+    window.localStorage.setItem(storageKey, next);
+  } catch {
+    // The tabs remain usable when browser storage is unavailable.
+  }
+}
+export function usePackageManager() {
+  const value = useSyncExternalStore(subscribe, current, serverDefault);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (packageManagers.includes(saved as PackageManager)) update(saved as PackageManager);
+    } catch {
+      // Keep the documented pnpm default.
+    }
+  }, []);
+  return value;
+}
+
+export function isShellCommand(source: string) {
+  return /^(?:pnpm|npm|npx|yarn|bun|cd)\s/.test(source.trimStart());
+}
+
+function command(line: string, manager: PackageManager) {
+  if (manager === 'pnpm' || !line.startsWith('pnpm ')) return line;
+  const rest = line.slice(5);
+  if (rest.startsWith('add ')) {
+    return `${manager === 'npm' ? 'npm install' : `${manager} add`}${rest.slice(3)}`;
+  }
+  if (rest.startsWith('create sambl-app ')) {
+    const invocation = manager === 'npm' ? 'npx create-sambl-app' : `${manager} create sambl-app`;
+    const args = rest.slice('create sambl-app '.length);
+    const withManager = args.includes('--package-manager ')
+      ? args.replace('--package-manager pnpm', `--package-manager ${manager}`)
+      : `${args} --package-manager ${manager}`;
+    return `${invocation} ${withManager}`;
+  }
+  const first = rest.split(' ')[0];
+  if (first === 'exec' || first.startsWith('sambl-') || first === 'tsc' || first === 'playwright') {
+    const binary = rest.replace(/^exec /, '');
+    return `${manager === 'npm' ? 'npx' : manager} ${binary}`;
+  }
+  if (manager === 'npm' && first !== 'test' && first !== 'start') return `npm run ${rest}`;
+  if (manager === 'bun' && (first === 'build' || first === 'test')) return `bun run ${rest}`;
+  return `${manager} ${rest}`;
+}
+
+export function managerCommand(source: string, manager: PackageManager) {
+  return source
+    .split('\n')
+    .map((line) =>
+      line
+        .split(' && ')
+        .map((part) => command(part, manager))
+        .join(' && '),
+    )
+    .join('\n');
+}

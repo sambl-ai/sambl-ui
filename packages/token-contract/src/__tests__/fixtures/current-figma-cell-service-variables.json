@@ -1,0 +1,86 @@
+[
+  {
+    "id": "VariableID:1681:6105",
+    "collection": "core",
+    "name": "shared-components/cell/size/lg/variants/addon-size/lg/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/600"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:1681:6106",
+    "collection": "core",
+    "name": "shared-components/cell/size/lg/variants/addon-size/md/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/500"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:1681:6107",
+    "collection": "core",
+    "name": "shared-components/cell/size/lg/variants/addon-size/sm/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/400"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:8742:2",
+    "collection": "core",
+    "name": "shared-components/cell/size/md/variants/addon-size/lg/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/500"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:8742:3",
+    "collection": "core",
+    "name": "shared-components/cell/size/md/variants/addon-size/md/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/400"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:1681:6108",
+    "collection": "core",
+    "name": "shared-components/cell/size/md/variants/addon-size/sm/layers/addon-wrapper/min-height",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::size/150"
+      }
+    },
+    "scopes": []
+  },
+  {
+    "id": "VariableID:6127:21956",
+    "collection": "core",
+    "name": "shared-components/cell/variants/addon-size/sm/layers/root/gap",
+    "type": "FLOAT",
+    "valuesByMode": {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    "scopes": []
+  }
+]

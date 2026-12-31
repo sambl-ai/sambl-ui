@@ -1,0 +1,40 @@
+{
+  "name": "create-sambl-app",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Create a Sambl application for Next.js or TanStack Start.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "files": [
+    "bin",
+    "src",
+    "packed-templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "create-sambl-app": "./bin/create-sambl-app.mjs"
+  },
+  "scripts": {
+    "prepack": "node scripts/prepare-templates.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:pack": "node tests/packed-cli.mjs",
+    "test:templates": "node tests/templates.mjs",
+    "test:docker": "node tests/docker.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"bin/**/*.mjs\" --test-coverage-include=\"src/**/*.mjs\" --test-coverage-lines=85 --test-coverage-branches=85 --test-coverage-functions=85 tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sambl-ai/sambl-ui.git",
+    "directory": "packages/create-sambl-app"
+  },
+  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/create-sambl-app#readme",
+  "bugs": {
+    "url": "https://github.com/sambl-ai/sambl-ui/issues"
+  }
+}

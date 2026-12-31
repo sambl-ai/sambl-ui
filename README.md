@@ -33,4 +33,4 @@ pnpm ui:unused
 pnpm ui:pack
 ```
 
-The [release guide](docs/ui-release.md) explains how to inspect local archives and run the manual npm workflow. Documentation has a separate build pipeline.
+The [release guide](docs/ui-release.md) explains how to inspect local archives and run the manual npm workflow. The [documentation pipeline](docs/docs-pipeline.md) tests the prerendered site and saves its static files. See [skill ownership](docs/ui-skills.md) for the repository and generated applications.

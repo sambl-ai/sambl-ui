@@ -1,0 +1,213 @@
+.ui-playground-header {
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ui-playground-grid {
+  margin-top: 10px;
+  grid-template-rows: auto 1fr;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(206px, 27%);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 5%, transparent);
+  border-radius: 16px;
+  overflow: clip;
+}
+.ui-playground-grid.ui-no-controls {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui-view-tabs {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ui-playground-output {
+  display: flex;
+  flex-direction: column;
+}
+.ui-view-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+}
+.ui-frame-scroll {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--floor);
+}
+.ui-frame-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.ui-frame-scroll iframe {
+  margin-inline: auto;
+  border: 0;
+  min-height: 330px;
+  height: 100%;
+  display: block;
+}
+.ui-playground-controls {
+  --choice-min-width: 190px;
+  grid-area: 1 / 2 / span 2;
+  min-width: 0;
+  padding: 18px clamp(8px, (100% - var(--choice-min-width)) / 2, 18px);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  border-left: 1px solid var(--line);
+}
+.ui-controls,
+.ui-choice {
+  display: grid;
+  gap: 12px;
+}
+.ui-choice {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.ui-choice-trigger {
+  width: 100%;
+  min-width: 0;
+}
+.ui-choice-trigger [data-part="value-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-choice-trigger [data-part="indicator"] {
+  flex: none;
+  align-self: center;
+  display: block;
+}
+
+.ui-media-select {
+  max-width: 100%;
+  min-width: 0;
+}
+.ui-media-select [data-part="control"] {
+  min-width: 0;
+}
+.ui-choice-trigger .button__content {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ui-choice-position {
+  z-index: 10;
+}
+.ui-choice-list.ui-choice-list {
+  min-width: var(--reference-width);
+  max-width: min(20rem, var(--available-width));
+  max-height: min(18rem, var(--available-height));
+  overflow: auto;
+}
+
+.ui-media-select {
+  margin-left: auto;
+}
+.ui-media-select .ui-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ui-parts {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ui-parts > div {
+  margin-top: 12px;
+}
+.ui-parts legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.ui-parts [data-part="label"] {
+  margin-inline-start: 8px;
+}
+@media (max-width: 1000px) {
+  .ui-playground-grid {
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-playground-controls {
+    grid-area: auto;
+    padding: 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    border-left: 0;
+  }
+  .ui-controls {
+    gap: 12px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--choice-min-width)), 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .ui-frame-scroll iframe {
+    min-height: 300px;
+  }
+  .ui-media-select {
+    margin-left: 0;
+  }
+  .ui-view-tabs {
+    padding: 8px;
+  }
+}
+
+.ui-frame-scroll[data-menu] iframe {
+  min-height: 400px;
+}
+.ui-media-field {
+  display: grid;
+  gap: 4px;
+}
+.ui-media-input.ui-media-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.ui-compare-settings {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ui-playground-grid:has(.ui-compare-settings) iframe {
+  height: clamp(360px, 60vh, 680px);
+}
+
+.ui-playground-controls {
+  background: color-mix(in srgb, var(--docs-sambl) 4%, var(--paper));
+}
+.ui-playground-controls h3 {
+  color: var(--docs-sambl);
+}
+.ui-playground-controls .ui-choice-trigger:not(:hover, :active, [data-state="open"]) {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ui-compare-settings {
+  background: var(--tint);
+}
+
+.ui-frame-scroll[tabindex] iframe {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.ui-slider-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ui-slider-settings .ui-media-field {
+  min-width: 0;
+}
+.ui-slider-settings .ui-media-field:last-child {
+  grid-column: 1 / -1;
+}

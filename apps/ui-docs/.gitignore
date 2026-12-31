@@ -1,0 +1,10 @@
+dist/
+public/reference.json
+public/example.svg
+public/image-example.png
+public/logo.svg
+public/sambl-mark.svg
+public/favicon.ico
+public/favicon.svg
+src/generated/
+public/plus.svg

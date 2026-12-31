@@ -1,0 +1,45 @@
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+    margin: 0;
+  }
+
+  :where(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  :where(button) {
+    background: transparent;
+  }
+
+  :where(button, input, textarea, select) {
+    margin: 0;
+  }
+
+  :where(img, picture, video, canvas) {
+    display: block;
+    max-width: 100%;
+  }
+
+  :where(table) {
+    border-collapse: collapse;
+  }
+
+  :where([hidden]:not([hidden="until-found"])) {
+    /* biome-ignore lint/complexity/noImportantStyles: Native hidden must override component display rules in later CSS layers. */
+    display: none !important;
+  }
+}

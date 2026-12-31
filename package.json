@@ -1,0 +1,42 @@
+{
+  "name": "sambl-ui",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.0 || ^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "build": "turbo run build",
+    "biome:check": "biome check .",
+    "biome:fix": "biome check --write .",
+    "check:circular": "dependency-cruiser -c tooling/dependency-cruiser.config.mjs packages apps",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test && node --test tooling/scripts/*.test.mjs",
+    "test:coverage": "pnpm -r test:coverage",
+    "test:agents": "node tooling/scripts/agent-skills-smoke-test.mjs && node --test tooling/scripts/starter-skills.test.mjs",
+    "test:e2e": "pnpm --filter @sambl/ui-docs test:e2e",
+    "ui:config": "node packages/ui-config/dist/cli.js",
+    "ui:typegen": "node packages/ui-config/dist/cli.js typegen",
+    "ui:gen": "node packages/token-contract/dist/ui-code-cli.js",
+    "ui:docs": "pnpm --filter @sambl/ui-docs dev",
+    "ui:storybook": "pnpm --filter @sambl/ui-storybook dev",
+    "verify": "node tooling/scripts/verify-smart.mjs",
+    "verify:full": "pnpm biome:check && pnpm typecheck && pnpm test && pnpm check:circular",
+    "ui:init": "node packages/ui-config/dist/cli.js init",
+    "ui:coverage": "node --test tooling/scripts/ui-coverage.test.mjs && pnpm exec turbo run test:coverage --filter=@sambl/ui --filter=@sambl/ui-config --filter=@sambl/icons --filter=@sambl/icons-generator --filter=@sambl/token-contract --concurrency=1 && node tooling/scripts/ui-coverage.mjs",
+    "ui:coverage:review": "node tooling/scripts/ui-coverage.mjs --review",
+    "ui:unused": "node --test tooling/scripts/ui-unused.test.mjs && pnpm exec turbo run build --filter=@sambl/ui... && pnpm --filter @sambl/ui generate:default && node tooling/scripts/ui-unused.mjs && pnpm --filter @sambl/ui --filter @sambl/ui-config --filter @sambl/icons --filter @sambl/icons-generator --filter @sambl/token-contract --workspace-concurrency=1 exec tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "ui:pack": "node tooling/scripts/pack-ui.mjs",
+    "ui:starter": "node tooling/scripts/create-ui-starter.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@sambl/ui-config": "workspace:*",
+    "@types/node": "22.20.0",
+    "dependency-cruiser": "18.4.0",
+    "turbo": "^2.11.3",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

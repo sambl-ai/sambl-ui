@@ -1,0 +1,56 @@
+{
+  "name": "sambl-next-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "test": "next typegen && vitest run",
+    "test:coverage": "next typegen && vitest run --coverage",
+    "unused": "next typegen && tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test --grep @a11y",
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "test:agents": "node scripts/validate-agent-skills.mjs"
+  },
+  "dependencies": {
+    "@sambl/icons": "0.1.0",
+    "@sambl/token-contract": "0.1.0",
+    "@sambl/ui": "0.1.0",
+    "@sambl/ui-config": "0.1.0",
+    "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-pacer": "0.25.0",
+    "@tanstack/react-query": "5.109.0",
+    "@tanstack/react-table": "9.3.8",
+    "@tanstack/react-virtual": "~3.15.5",
+    "axios": "1.23.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@tanstack/react-query-devtools": "5.109.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

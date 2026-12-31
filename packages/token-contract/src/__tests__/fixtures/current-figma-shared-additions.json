@@ -1,0 +1,156 @@
+[
+  [
+    "core",
+    "shared-components/cell-addon/size/300/icon/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/150"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/300/root/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/400/icon/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/400/root/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/500/icon/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/500/root/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/600/icon/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-addon/size/600/root/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-end-addon/size/300/loader/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/150"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-end-addon/size/400/loader/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-end-addon/size/500/loader/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/250"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/cell-end-addon/size/600/loader/size",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::size/300"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/list/size/500/items/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/50"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "shared-components/list/size/600/items/gap",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/50"
+      }
+    },
+    []
+  ]
+]

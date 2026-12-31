@@ -1,0 +1,94 @@
+.ui-category-page {
+  display: grid;
+  gap: 42px;
+  padding: clamp(32px, 5vw, 70px) 0 100px;
+}
+.ui-category-heading {
+  display: grid;
+  gap: 13px;
+  max-width: 690px;
+}
+.ui-category-heading > p:first-child {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.ui-category-heading > p:nth-of-type(2) {
+  max-width: 58ch;
+  color: var(--secondary);
+}
+.ui-category-heading > p:last-child {
+  margin-top: 8px;
+}
+.ui-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.ui-category-grid li {
+  min-width: 0;
+  list-style: none;
+}
+.ui-category-card {
+  display: grid;
+  grid-template-rows: minmax(172px, 1fr) auto;
+  min-height: 250px;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  text-decoration: none;
+  box-shadow: 0 9px 26px -24px var(--ink);
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.ui-category-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 18px 32px -25px var(--ink);
+}
+.ui-category-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.ui-category-preview {
+  --sample-surface: color-mix(in srgb, var(--paper) 86%, var(--ink));
+  --sample-stroke: color-mix(in srgb, var(--line) 68%, var(--ink));
+  --sample-muted: color-mix(in srgb, var(--ink) 37%, var(--paper));
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 24px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--floor) 92%, var(--paper));
+  color: var(--ink);
+}
+.ui-category-card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: 19px 22px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  font-weight: 650;
+}
+.ui-category-card-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-category-card-arrow {
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 160ms ease;
+}
+.ui-category-card:hover .ui-category-card-arrow {
+  transform: translate(3px, -3px);
+}

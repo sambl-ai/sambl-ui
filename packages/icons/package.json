@@ -1,0 +1,64 @@
+{
+  "name": "@sambl/icons",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./mono": {
+      "types": "./dist/mono.d.ts",
+      "import": "./dist/mono.js"
+    },
+    "./color": {
+      "types": "./dist/color.d.ts",
+      "import": "./dist/color.js"
+    }
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts",
+    "build": "pnpm generate && tsdown",
+    "pretypecheck": "pnpm generate",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test scripts/*.test.mjs && vitest run src",
+    "prepack": "pnpm run build",
+    "test:coverage": "vitest run src --config ../../tooling/vitest-ui.config.mjs --coverage",
+    "pretest:coverage": "pnpm generate && node --test scripts/figma-assets.test.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "@sambl/ui": "workspace:^"
+  },
+  "devDependencies": {
+    "@sambl/icons-generator": "workspace:*",
+    "@sambl/tsconfig": "workspace:*",
+    "@sambl/ui": "workspace:*",
+    "@types/react": "catalog:react19",
+    "@types/react-dom": "catalog:react19",
+    "@vitest/coverage-v8": "catalog:vitest",
+    "react": "catalog:react19",
+    "react-dom": "catalog:react19",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
+  },
+  "description": "Sambl SVG icon components for React.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sambl-ai/sambl-ui.git",
+    "directory": "packages/icons"
+  },
+  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/icons#readme",
+  "bugs": {
+    "url": "https://github.com/sambl-ai/sambl-ui/issues"
+  }
+}

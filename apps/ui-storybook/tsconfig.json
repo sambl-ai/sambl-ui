@@ -1,0 +1,5 @@
+{
+  "extends": "@sambl/tsconfig/tsconfig.react.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": [".storybook", "src", "e2e", "playwright.config.ts"]
+}

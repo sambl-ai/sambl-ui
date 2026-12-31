@@ -1,0 +1,35 @@
+{
+  "name": "@sambl/ui-storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev --port 6006 --host 127.0.0.1 --no-open",
+    "build": "storybook build --output-dir dist",
+    "test": "node tooling/bundle-smoke.mjs && node tooling/config-archive-smoke.mjs && node tooling/sambl-vite-smoke.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:styles": "node tooling/style-pressure.mjs --check"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@sambl/ui": "workspace:*",
+    "@sambl/ui-config": "workspace:*",
+    "@sambl/icons": "workspace:*",
+    "react": "catalog:react19",
+    "react-dom": "catalog:react19"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@playwright/test": "1.61.1",
+    "@sambl/tsconfig": "workspace:*",
+    "@storybook/addon-a11y": "10.6.11",
+    "@storybook/addon-docs": "10.6.11",
+    "@storybook/react-vite": "10.6.11",
+    "@types/node": "22.20.0",
+    "@types/react": "catalog:react19",
+    "@types/react-dom": "catalog:react19",
+    "storybook": "10.6.11",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

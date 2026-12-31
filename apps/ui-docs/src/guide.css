@@ -1,0 +1,155 @@
+.ui-component-detail .ui-guidance-list {
+  padding: 4px 18px;
+  gap: 0;
+}
+.ui-guidance-list li {
+  min-width: 0;
+  align-items: start;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.ui-guidance-list li + li {
+  border-top: 1px solid var(--line);
+}
+.ui-guidance-list li strong {
+  color: var(--docs-sambl);
+}
+.ui-docs-shell .ui-on-this-page a[href]:not([aria-current]) {
+  color: var(--secondary);
+}
+.ui-docs-shell .ui-on-this-page a[href]:is(:focus-visible, :hover) {
+  color: var(--docs-link);
+  text-decoration: underline;
+}
+.ui-docs-shell .ui-component-detail a[href] {
+  color: var(--docs-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.ui-docs-shell .ui-component-detail p a[href] {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.ui-docs-shell a[href]:hover {
+  text-decoration-thickness: 2px;
+}
+.ui-docs-shell a[href]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.ui-docs-shell main :is(h1, h2, h3, section) {
+  scroll-margin-top: 8px;
+}
+.ui-guide-hero {
+  padding-block: clamp(18px, 4vw, 54px) 22px;
+}
+.ui-guide-hero h1 {
+  max-width: 18ch;
+}
+.ui-guide-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+}
+.ui-guide-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: baseline;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--floor);
+  counter-increment: guide-step;
+}
+.ui-guide-steps strong::before {
+  content: counter(guide-step, decimal-leading-zero) " / ";
+  color: var(--docs-sambl);
+}
+.ui-guide-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ui-docs-shell .ui-component-detail a.ui-guide-card[href] {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 150px;
+  padding: 20px 54px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--floor);
+  color: var(--ink);
+  text-decoration: none;
+}
+.ui-guide-card strong {
+  font-size: 1.1rem;
+}
+.ui-guide-card span:not(.ui-guide-card-arrow) {
+  color: var(--secondary);
+}
+.ui-guide-card-arrow {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-end: 20px;
+  color: var(--docs-sambl);
+}
+.ui-docs-shell .ui-component-detail a.ui-guide-card[href]:is(:hover, :focus-visible) {
+  border-color: var(--docs-sambl);
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  .ui-guide-steps li,
+  .ui-guide-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-style-guide {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.ui-style-guide > div {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-style-guide code {
+  white-space: pre-wrap;
+}
+.ui-style-guide dt {
+  color: var(--docs-sambl);
+  font-weight: 650;
+}
+.ui-style-guide code {
+  display: block;
+  padding: 5px 8px;
+  margin-bottom: 6px;
+  background: var(--floor);
+  border-radius: 6px;
+}
+.ui-docs-shell .ui-component-detail a:is(.ui-api-link, .ui-related-link) {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  font-weight: 600;
+  color: var(--docs-link);
+  text-decoration-color: color-mix(in srgb, currentColor 58%, transparent);
+  box-decoration-break: clone;
+}
+.ui-docs-shell
+  .ui-component-detail
+  a:is(.ui-api-link, .ui-related-link):is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}

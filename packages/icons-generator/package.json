@@ -1,0 +1,61 @@
+{
+  "name": "@sambl/icons-generator",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "bin": {
+    "sambl-icons": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "pretest": "pnpm build",
+    "test": "vitest run && node scripts/check-bundle.mjs",
+    "test:pack": "node tests/packed-generator.mjs",
+    "prepack": "pnpm run build && node scripts/check-bundle.mjs",
+    "test:coverage": "vitest run --config ../../tooling/vitest-ui.config.mjs --coverage",
+    "pretest:coverage": "pnpm build"
+  },
+  "dependencies": {
+    "@babel/types": "7.29.20",
+    "@svgr/core": "8.1.0",
+    "@svgr/plugin-jsx": "8.1.0",
+    "css-tree": "3.1.0",
+    "csso": "5.0.5"
+  },
+  "devDependencies": {
+    "@sambl/tsconfig": "workspace:*",
+    "@types/node": "22.20.0",
+    "@vitest/coverage-v8": "catalog:vitest",
+    "svgo": "4.1.0",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
+  },
+  "description": "Generate typed Sambl React icons from SVG files.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sambl-ai/sambl-ui.git",
+    "directory": "packages/icons-generator"
+  },
+  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/icons-generator#readme",
+  "bugs": {
+    "url": "https://github.com/sambl-ai/sambl-ui/issues"
+  }
+}

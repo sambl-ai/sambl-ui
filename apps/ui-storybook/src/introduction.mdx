@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start/Introduction" />
+
+# Sambl UI
+
+Sambl UI brings accessible React components and a project design together. `@sambl/ui` supplies interaction and composable parts. A web configuration supplies tokens, recipes, and media conditions for one platform. Your application passes that configuration to `SamblProvider`.
+
+This Storybook lets you inspect components and their states. The component reference explains their public React APIs and provides examples you can copy into an application.
+
+## Create an application
+
+`create-sambl-app` sets up a Next.js or TanStack Start project with `SamblProvider`, configuration generation, and TypeScript declarations. TanStack Start, a single application, and pnpm are the defaults.
+
+```sh
+pnpm create sambl-app my-app
+pnpm create sambl-app my-next-app --template next --layout monorepo
+cd my-next-app
+pnpm dev
+```
+
+Use `--package-manager npm`, `yarn`, or `bun` to choose another package manager. Use `--no-install` if you want the generator to write the files before you install dependencies.
+
+## Add Sambl UI to an existing application
+
+Install the component library and configuration integration. Add `@sambl/icons` when you want the default icons.
+
+```sh
+pnpm add @sambl/ui @sambl/ui-config
+pnpm add @sambl/icons
+```
+
+For Vite, add `samblUi()` from `@sambl/ui-config/vite` to the plugin list. For a Next.js App Router application, wrap your Next configuration with `withSamblUi()` from `@sambl/ui-config/next`. Then put one `SamblProvider` at the application root. The integration generates project CSS and TypeScript declarations when development starts and before builds.
+
+The default web configuration is available from `@sambl/ui-config/web`. To use a project design, run `pnpm sambl-ui-config init ./project.contract.json` with a full contract JSON. The framework integration picks up the project files.
+
+## Work with components
+
+Browse the stories for visual states. Use the CLI to inspect the available parts and generate a JSX example that follows the contract.
+
+```sh
+pnpm sambl-ui-gen list --query button
+pnpm sambl-ui-gen show button --json
+pnpm sambl-ui-gen code button
+```
+
+The component examples show public parts and props. Token and recipe choices come from the configuration selected by your project.

@@ -1,0 +1,31 @@
+.ui-copy-group {
+  position: relative;
+}
+.ui-copy-panel:not([hidden]) {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(270px, 82vw);
+  z-index: 12;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 14px;
+  max-height: 65vh;
+  overflow: auto;
+}
+.ui-copy-panel output:empty {
+  display: none;
+}
+.ui-copy-panel output {
+  font-size: 14px;
+  padding: 8px;
+}
+.ui-copy-panel textarea {
+  min-height: 90px;
+}
+.ui-copy-trigger svg {
+  vertical-align: middle;
+}

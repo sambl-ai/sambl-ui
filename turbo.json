@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "globalPassThroughEnv": ["CODEX_CHANGED_FILES"],
+  "tasks": {
+    "@sambl/ui#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.*",
+        "$TURBO_ROOT$/apps/ui-storybook/tooling/bundle-smoke.mjs"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "@sambl/ui-docs#build": {
+      "dependsOn": ["^build"],
+      "env": ["SAMBL_DOCS_ORIGIN"],
+      "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*", "$TURBO_ROOT$/apps/ui-storybook/public/**"],
+      "outputs": ["dist/**"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*"],
+      "outputs": ["dist/**", ".output/**"]
+    },
+    "biome:check": {
+      "outputs": []
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build", "^test"],
+      "outputs": []
+    },
+    "@sambl/ui#test": {
+      "dependsOn": ["build", "^build", "^test"],
+      "outputs": []
+    },
+    "@sambl/ui#typecheck": {
+      "dependsOn": ["build", "^build", "^typecheck"],
+      "outputs": []
+    },
+    "@sambl/ui-config#test": {
+      "dependsOn": ["build", "^build", "^test"],
+      "outputs": []
+    },
+    "test:coverage": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "check:circular": {
+      "outputs": []
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/src/generated/base.css" />
+    <link rel="stylesheet" href="/src/preview-document.css" />
+    <title>Sambl UI preview</title>
+  <style>
+      .preview-busy{display:none}
+      #root:empty + .preview-busy {display:grid;place-items:center;min-height:95vh;font:500 14px system-ui;animation:reveal .18s step-end}
+      @keyframes reveal{from{visibility:hidden}to{visibility:visible}}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div role="status" class="preview-busy">Loading preview…</div>
+    <script type="module" src="/src/preview-main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+packages:
+  - apps/*
+  - packages/*
+
+# The dependency graph parser needs the classic TypeScript compiler API.
+packageExtensions:
+  dependency-cruiser@18.4.0:
+    dependencies:
+      typescript: 6.0.3
+
+# Panda 1.12.1 and dependency-cruiser 18.4.0 pin vulnerable build-tool patches; preserve each major and API.
+overrides:
+  dependency-cruiser@18.4.0>semver: 7.8.6
+  undici@7.22.0: 7.30.5
+  picomatch@4.0.3: 4.0.7
+  postcss@8.5.14: 8.5.23
+  browserslist@4.28.1: 4.28.7
+  postcss-selector-parser@7.1.1: 7.1.3
+  # SVGO 4.1.0 has not yet updated its selector dependencies.
+  svgo@4.1.0>css-select: 7.0.0
+  svgo@4.1.0>css-what: 8.1.0
+  # Storybook 10.6.11 pins 0.7.0, which still installs vulnerable glob versions.
+  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0': 0.9.1
+
+onlyBuiltDependencies:
+  - esbuild
+
+catalog:
+  tsdown: 0.23.13
+  typescript: 7.1.2
+  vite: 8.4.6
+  '@vitejs/plugin-react': 6.4.0
+
+catalogs:
+  react19:
+    'react': 19.3.1
+    'react-dom': 19.3.1
+    '@types/react': 19.3.4
+    '@types/react-dom': 19.3.0
+  tanstack:
+    '@tanstack/react-router': 1.172.1
+  vitest:
+    '@vitest/coverage-v8': 5.1.2
+    'vitest': 5.1.2

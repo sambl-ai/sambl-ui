@@ -1,0 +1,60 @@
+:root {
+  font-family: "Geist Variable", sans-serif;
+  color-scheme: light;
+}
+
+.story-canvas {
+  box-sizing: border-box;
+  width: min(744px, calc(100vw - 2rem));
+  min-width: 0;
+  min-height: 260px;
+  padding: 2rem;
+  color: var(--colors-semantic-colors-content-neutral-primary, #1a1b1b);
+  background: var(--colors-semantic-colors-layer-floor-1, #fff);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  color: var(--colors-semantic-colors-content-neutral-primary, #fff);
+  background: var(--colors-semantic-colors-layer-floor-1, #181818);
+}
+
+.story-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.story-stack {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.story-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.story-form {
+  width: min(360px, 100%);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.story-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

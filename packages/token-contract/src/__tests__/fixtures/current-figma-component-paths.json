@@ -1,0 +1,244 @@
+[
+  [
+    "core",
+    "components/markdown/variants/tag/h1/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h1/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/650"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h2/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h2/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/550"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h3/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h3/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/350"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h4/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h4/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h5/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/200"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/h5/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/0"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/image/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/450"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/image/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/0"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/paragraph/layers/root/padding-block-end",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/350"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/markdown/variants/tag/paragraph/layers/root/padding-block-start",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::space/0"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/400/focus-ring/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control/size/300/focus-ring/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/400/root/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control-contained/size/300/root/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/500/focus-ring/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control/size/400/focus-ring/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/500/root/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control-contained/size/400/root/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/600/focus-ring/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control/size/500/focus-ring/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/600/root/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control-contained/size/500/root/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/700/focus-ring/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control/size/600/focus-ring/border-radius"
+      }
+    },
+    []
+  ],
+  [
+    "core",
+    "components/segment/size/700/root/corner-radius",
+    "FLOAT",
+    {
+      "value": {
+        "alias": "core::shared-components/control-contained/size/600/root/border-radius"
+      }
+    },
+    []
+  ]
+]

@@ -1,0 +1,9 @@
+{
+  "root": false,
+  // The SVG generator owns the TSX and index files in this directory.
+  // Its deterministic one-line JSX would be rewritten by Biome on every build.
+  "extends": "//",
+  "formatter": { "enabled": false },
+  "linter": { "enabled": false },
+  "assist": { "enabled": false }
+}

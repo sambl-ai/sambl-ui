@@ -1,0 +1,104 @@
+.ui-doc-search {
+  position: relative;
+  flex: 1 1 236px;
+  max-width: 460px;
+}
+.ui-shortcut {
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.ui-search-results {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  left: 0;
+  width: min(520px, 100%);
+  max-height: min(60dvh, calc(var(--search-height, 100dvh) - var(--doc-top, 72px) - 16px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  z-index: 2;
+}
+.ui-search-results [role="option"] {
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  border-inline-start: 3px solid transparent;
+}
+.ui-search-results [role="option"]:hover {
+  background: var(--floor);
+}
+.ui-search-results [aria-selected="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.ui-search-results mark {
+  color: var(--accent);
+  background: transparent;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.ui-result-group {
+  padding: 10px;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ui-doc-search .input__value {
+  min-width: 0;
+}
+@media (max-width: 1190px) {
+  .ui-topbar .ui-brand img + img {
+    width: 76px;
+    height: auto;
+  }
+  .ui-doc-search {
+    flex-basis: 200px;
+  }
+  .ui-shortcut {
+    font-size: 10px;
+  }
+}
+@media (max-width: 1030px) {
+  .ui-topbar .ui-brand > :not(img) {
+    display: none;
+  }
+  .ui-doc-search [data-sambl-addon="end"] {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .ui-docs-shell .ui-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .ui-topbar .ui-brand {
+    justify-self: start;
+    gap: 6px;
+  }
+  .ui-doc-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+  .ui-search-results {
+    position: fixed;
+    inset: var(--doc-top, 110px) 8px auto;
+    width: auto;
+  }
+}
+
+.ui-search-results:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.ui-main-content :is(h1, h2)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  width: fit-content;
+}

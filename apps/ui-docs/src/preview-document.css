@@ -1,0 +1,112 @@
+body {
+  margin: 0;
+  background: var(--colors-semantic-colors-layer-floor-0);
+  color: var(--colors-semantic-colors-content-neutral-primary);
+  font-family: system-ui, sans-serif;
+}
+.preview-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vw, 32px);
+  box-sizing: border-box;
+}
+.ui-example {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+  width: min(100%, 36rem);
+}
+.ui-example[data-layout="wide"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ui-example[data-layout="image"] {
+  width: min(100%, 14rem);
+}
+.ui-example[data-layout="image"] img {
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+.ui-example[data-layout="wide"] [data-part="trigger"] {
+  max-width: 100%;
+}
+
+.preview-page:is([data-example="select"], [data-example="dropdown"]) {
+  align-items: start;
+  padding-top: clamp(30px, 15vh, 80px);
+}
+.preview-page[data-example="select"] .ui-example {
+  width: min(100%, 20rem);
+}
+
+.preview-page:has(.ui-comparison) {
+  display: block;
+  padding: 12px;
+}
+.ui-comparison {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+}
+.ui-comparison-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px 8px 10px;
+  min-width: 0;
+  border: 1px solid var(--colors-semantic-colors-border-neutral-tertiary);
+  border-radius: 14px;
+}
+.ui-comparison-cell > .ui-example {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+}
+.ui-comparison-cell > button {
+  max-width: 100%;
+  white-space: normal;
+}
+.ui-comparison-cell > .ui-example > .chips__root {
+  max-width: 100%;
+  overflow: auto;
+}
+
+.preview-page[data-example="snackbar"]:not(:has(.ui-comparison)) {
+  align-items: start;
+  padding-top: clamp(24px, 20vh, 88px);
+}
+
+/* Wrap at the width of each example so larger buttons can share a wider row. */
+.preview-page:is([data-example="button"], [data-example="flex-button"]) {
+  .ui-comparison {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ui-comparison-cell {
+    flex: 1 1 11rem;
+    min-width: fit-content;
+  }
+  .ui-example > button {
+    max-width: 100%;
+  }
+}
+.preview-page:has(.ui-comparison) {
+  width: 100%;
+  max-width: 100%;
+}
+.ui-comparison-cell {
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.preview-page:has(.ui-comparison-cell [data-layout="wide"]) .ui-comparison {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+}

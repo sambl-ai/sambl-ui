@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if [ ! -x node_modules/.bin/biome ]; then
+  echo 'Install dependencies before committing.' >&2
+  exit 1
+fi
+node_modules/.bin/biome check --staged

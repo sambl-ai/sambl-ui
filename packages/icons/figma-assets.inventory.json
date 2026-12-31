@@ -1,0 +1,309 @@
+{
+  "figmaAssetsPageNodeId": "182:13",
+  "assets": [
+    {
+      "figmaNodeId": "2173:8088",
+      "figmaName": "sambl",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/sambl.svg",
+      "exportName": "SamblIcon"
+    },
+    {
+      "figmaNodeId": "6114:120",
+      "figmaName": "folder-open",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/folder-open.svg",
+      "exportName": "FolderOpenIcon"
+    },
+    {
+      "figmaNodeId": "6105:120",
+      "figmaName": "folder",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/folder.svg",
+      "exportName": "FolderIcon"
+    },
+    {
+      "figmaNodeId": "6071:120",
+      "figmaName": "home",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/home.svg",
+      "exportName": "HomeIcon"
+    },
+    {
+      "figmaNodeId": "1989:7640",
+      "figmaName": "warning",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/warning.svg",
+      "exportName": "WarningIcon"
+    },
+    {
+      "figmaNodeId": "6087:4",
+      "figmaName": "question-mark",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/question-mark.svg",
+      "exportName": "QuestionMarkIcon"
+    },
+    {
+      "figmaNodeId": "1989:7641",
+      "figmaName": "info",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/info.svg",
+      "exportName": "InfoIcon"
+    },
+    {
+      "figmaNodeId": "2264:4",
+      "figmaName": "clock",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/clock.svg",
+      "exportName": "ClockIcon"
+    },
+    {
+      "figmaNodeId": "2276:4",
+      "figmaName": "bell",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/bell.svg",
+      "exportName": "BellIcon"
+    },
+    {
+      "figmaNodeId": "2523:4",
+      "figmaName": "heart",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/heart.svg",
+      "exportName": "HeartIcon"
+    },
+    {
+      "figmaNodeId": "468:602",
+      "figmaName": "circle",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/circle.svg",
+      "exportName": "CircleIcon"
+    },
+    {
+      "figmaNodeId": "6209:4",
+      "figmaName": "sparkle",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/sparkle.svg",
+      "exportName": "SparkleIcon"
+    },
+    {
+      "figmaNodeId": "6208:4",
+      "figmaName": "menu",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/menu.svg",
+      "exportName": "MenuIcon"
+    },
+    {
+      "figmaNodeId": "1372:2607",
+      "figmaName": "eye-slash",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/eye-slash.svg",
+      "exportName": "EyeSlashIcon"
+    },
+    {
+      "figmaNodeId": "1372:2608",
+      "figmaName": "eye",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/eye.svg",
+      "exportName": "EyeIcon"
+    },
+    {
+      "figmaNodeId": "728:1034",
+      "figmaName": "nav-chevron-right",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/nav-chevron-right.svg",
+      "exportName": "NavChevronRightIcon"
+    },
+    {
+      "figmaNodeId": "728:1035",
+      "figmaName": "nav-chevron-left",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/nav-chevron-left.svg",
+      "exportName": "NavChevronLeftIcon"
+    },
+    {
+      "figmaNodeId": "1591:5714",
+      "figmaName": "search",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/search.svg",
+      "exportName": "SearchIcon"
+    },
+    {
+      "figmaNodeId": "6053:120",
+      "figmaName": "copy",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/copy.svg",
+      "exportName": "CopyIcon"
+    },
+    {
+      "figmaNodeId": "728:1039",
+      "figmaName": "chevron-right",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/chevron-right.svg",
+      "exportName": "ChevronRightIcon"
+    },
+    {
+      "figmaNodeId": "728:1040",
+      "figmaName": "chevron-left",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/chevron-left.svg",
+      "exportName": "ChevronLeftIcon"
+    },
+    {
+      "figmaNodeId": "728:1041",
+      "figmaName": "chevron-up",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/chevron-up.svg",
+      "exportName": "ChevronUpIcon"
+    },
+    {
+      "figmaNodeId": "728:1043",
+      "figmaName": "chevron-down",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/chevron-down.svg",
+      "exportName": "ChevronDownIcon"
+    },
+    {
+      "figmaNodeId": "728:1038",
+      "figmaName": "arrow-right",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/arrow-right.svg",
+      "exportName": "ArrowRightIcon"
+    },
+    {
+      "figmaNodeId": "728:1036",
+      "figmaName": "arrow-left",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/arrow-left.svg",
+      "exportName": "ArrowLeftIcon"
+    },
+    {
+      "figmaNodeId": "728:1042",
+      "figmaName": "arrow-up",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/arrow-up.svg",
+      "exportName": "ArrowUpIcon"
+    },
+    {
+      "figmaNodeId": "728:1037",
+      "figmaName": "arrow-down",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/arrow-down.svg",
+      "exportName": "ArrowDownIcon"
+    },
+    {
+      "figmaNodeId": "335:8759",
+      "figmaName": "cross",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/close.svg",
+      "exportName": "CloseIcon"
+    },
+    {
+      "figmaNodeId": "468:603",
+      "figmaName": "checkmark",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/check.svg",
+      "exportName": "CheckIcon"
+    },
+    {
+      "figmaNodeId": "2513:6",
+      "figmaName": "minus",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/minus.svg",
+      "exportName": "MinusIcon"
+    },
+    {
+      "figmaNodeId": "183:21",
+      "figmaName": "plus",
+      "assetGroup": "icons",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/plus.svg",
+      "exportName": "PlusIcon"
+    },
+    {
+      "figmaNodeId": "3948:14403",
+      "figmaName": "logo_sambl_color",
+      "assetGroup": "logos",
+      "colorMode": "preserve",
+      "source": "raw-icons/color/logo-sambl-color.svg",
+      "exportName": "LogoSamblColorIcon"
+    },
+    {
+      "figmaNodeId": "3948:14447",
+      "figmaName": "logo_sambl-full_color",
+      "assetGroup": "logos",
+      "colorMode": "preserve",
+      "source": "raw-icons/color/logo-sambl-full-color.svg",
+      "exportName": "LogoSamblFullColorIcon"
+    },
+    {
+      "figmaNodeId": "3948:14474",
+      "figmaName": "logo_figma_color",
+      "assetGroup": "logos",
+      "colorMode": "preserve",
+      "source": "raw-icons/color/logo-figma-color.svg",
+      "exportName": "LogoFigmaColorIcon"
+    },
+    {
+      "figmaNodeId": "8430:43912",
+      "figmaName": "logo_figma",
+      "assetGroup": "logos",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/logo-figma.svg",
+      "exportName": "LogoFigmaIcon"
+    },
+    {
+      "figmaNodeId": "6123:9174",
+      "figmaName": "logo_claude_color",
+      "assetGroup": "logos",
+      "colorMode": "preserve",
+      "source": "raw-icons/color/logo-claude-color.svg",
+      "exportName": "LogoClaudeColorIcon"
+    },
+    {
+      "figmaNodeId": "6181:26086",
+      "figmaName": "logo_claude",
+      "assetGroup": "logos",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/logo-claude.svg",
+      "exportName": "LogoClaudeIcon"
+    },
+    {
+      "figmaNodeId": "6123:9186",
+      "figmaName": "logo_chatgpt",
+      "assetGroup": "logos",
+      "colorMode": "monochrome",
+      "source": "raw-icons/mono/logo-chatgpt.svg",
+      "exportName": "LogoChatgptIcon"
+    }
+  ]
+}

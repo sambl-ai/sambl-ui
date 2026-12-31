@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "env": ["SAMBL_DOCKER_BUILD"],
+      "outputs": [".next/**", "!.next/cache/**", ".output/**", "dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "lint": {
+      "outputs": []
+    },
+    "test": {
+      "outputs": []
+    },
+    "test:coverage": {
+      "outputs": ["coverage/**"]
+    },
+    "test:e2e": { "cache": false, "env": ["E2E_PORT", "PORT", "HOST"] },
+    "test:a11y": { "cache": false, "env": ["E2E_PORT", "PORT", "HOST"] },
+    "unused": {
+      "outputs": []
+    },
+    "start": {
+      "env": ["PORT", "HOST"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

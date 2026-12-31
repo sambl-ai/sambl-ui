@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if [ -f scripts/check-commit-message.mjs ]; then
+  node scripts/check-commit-message.mjs "$1"
+else
+  node apps/web/scripts/check-commit-message.mjs "$1"
+fi

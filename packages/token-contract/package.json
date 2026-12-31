@@ -1,0 +1,115 @@
+{
+  "name": "@sambl/token-contract",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent.d.ts",
+      "import": "./dist/agent.js",
+      "require": "./dist/agent.cjs",
+      "default": "./dist/agent.js"
+    },
+    "./compile": {
+      "types": "./dist/compile.d.ts",
+      "import": "./dist/compile.js",
+      "require": "./dist/compile.cjs",
+      "default": "./dist/compile.js"
+    },
+    "./contracts": {
+      "types": "./dist/contracts.d.ts",
+      "import": "./dist/contracts.js",
+      "require": "./dist/contracts.cjs",
+      "default": "./dist/contracts.js"
+    },
+    "./defaults": {
+      "types": "./dist/defaults.d.ts",
+      "import": "./dist/defaults.js",
+      "require": "./dist/defaults.cjs",
+      "default": "./dist/defaults.js"
+    },
+    "./introspection": {
+      "types": "./dist/introspection.d.ts",
+      "import": "./dist/introspection.js",
+      "require": "./dist/introspection.cjs",
+      "default": "./dist/introspection.js"
+    },
+    "./ui-code": {
+      "types": "./dist/ui-code.d.ts",
+      "import": "./dist/ui-code.js",
+      "require": "./dist/ui-code.cjs",
+      "default": "./dist/ui-code.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "import": "./dist/manifest.js",
+      "require": "./dist/manifest.cjs",
+      "default": "./dist/manifest.js"
+    },
+    "./palette": {
+      "types": "./dist/palette.d.ts",
+      "import": "./dist/palette.js",
+      "require": "./dist/palette.cjs",
+      "default": "./dist/palette.js"
+    },
+    "./validation": {
+      "types": "./dist/validation.d.ts",
+      "import": "./dist/validation.js",
+      "require": "./dist/validation.cjs",
+      "default": "./dist/validation.js"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "sambl-ui-gen": "./dist/ui-code-cli.js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "ui-code": "node dist/ui-code-cli.js",
+    "test:pack": "node scripts/ui-code-pack-smoke.mjs",
+    "test:ui-code-browser": "node scripts/ui-code-browser-smoke.mjs",
+    "test:ui-code": "pnpm test:ui-code-coverage && pnpm test:pack && pnpm test:ui-code-browser",
+    "test:ui-code-coverage": "node scripts/ui-code-coverage.mjs",
+    "pretest": "pnpm build",
+    "pretest:coverage": "pnpm build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --config ../../tooling/vitest-ui.config.mjs --coverage",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@sambl/tsconfig": "workspace:*",
+    "@types/node": "22.20.0",
+    "@vitest/coverage-v8": "catalog:vitest",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
+  },
+  "description": "Sambl design token contracts, validation, starter tokens and local UI code generation.",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sambl-ai/sambl-ui.git",
+    "directory": "packages/token-contract"
+  },
+  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/token-contract#readme",
+  "bugs": {
+    "url": "https://github.com/sambl-ai/sambl-ui/issues"
+  }
+}
