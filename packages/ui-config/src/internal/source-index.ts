@@ -32,6 +32,11 @@ async function readSource(file: string) {
   }
 }
 
+function previousDirectTarget(id: string | undefined, previous: string | undefined) {
+  if (!previous || (id && !previous.startsWith(`${id}.`))) return;
+  return previous;
+}
+
 /** Parse only reachable files. Preserve each file's edges so HMR can prune entire subtrees. */
 export async function createSourceIndex(
   root: string,
@@ -45,6 +50,7 @@ export async function createSourceIndex(
   const roots = new Set(entries);
   const fallback = !roots.size && options.fallback;
   const graph = new Map<string, Set<string>>();
+  const direct = new Map<string, Map<string, string>>();
   const imports = new Map<string, SourceImports>();
   const dynamic = new Set<string>();
   const collector = createUiUsageCollector(config, (file, ast) =>
@@ -54,15 +60,29 @@ export async function createSourceIndex(
   async function resolveLinks(file: string, resolveId: ResolveSource) {
     const links = new Set<string>();
     const dependencies = imports.get(file);
+    const previous = direct.get(file);
+    const resolved = new Map<string, string>();
     dynamic.delete(file);
     graph.set(file, links);
-    if (!dependencies) return;
+    if (!dependencies) {
+      direct.delete(file);
+      return;
+    }
     for (const request of dependencies.requests) {
       const id = await resolveId(request, file);
       if (!id) dynamic.add(file);
-      const target = linkedSource(id, ignored, Boolean(options.markdown));
-      if (target && (await keepPackage(target))) links.add(target);
+      const priorTarget = previous?.get(request);
+      // Vite can resolve a deleted alias to its extensionless path. Retain the
+      // direct edge so the recreated source remains reachable on the next add.
+      const target =
+        linkedSource(id, ignored, Boolean(options.markdown)) ??
+        previousDirectTarget(id, priorTarget);
+      if (target && (await keepPackage(target))) {
+        links.add(target);
+        resolved.set(request, target);
+      }
     }
+    direct.set(file, resolved);
     for (const patterns of dependencies.globs) {
       dynamic.add(file);
       for await (const id of globSources(root, file, patterns, options.resolveGlobAlias)) {
@@ -92,6 +112,7 @@ export async function createSourceIndex(
     for (const file of graph.keys()) {
       if (reachable.has(file)) continue;
       graph.delete(file);
+      direct.delete(file);
       imports.delete(file);
       dynamic.delete(file);
       collector.update(file, undefined);

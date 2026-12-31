@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, createServer } from 'vite';
@@ -102,6 +102,47 @@ it('discovers project config created before the watcher reports ready', async ()
       expect(await readFile(types, 'utf8')).toContain('"loose"');
       expect((await server.transformRequest(stylesheet))?.code).toContain('[data-test-dark]');
     });
+  } finally {
+    await server.close();
+  }
+});
+
+it('watches a linked source again after it is deleted and recreated', async () => {
+  const app = join(root, 'app');
+  const common = join(root, 'common');
+  await Promise.all([mkdir(app), mkdir(common)]);
+  const linked = join(common, 'widget.tsx');
+  const linkedSource = `import { Button } from '@sambl/ui'; export const widget = <Button.Root />;`;
+  await Promise.all([
+    writeFile(join(app, 'index.html'), '<script type="module" src="/main.tsx"></script>'),
+    writeFile(join(app, 'main.tsx'), "import 'virtual:sambl-ui-config'; import 'shared/widget';"),
+    writeFile(linked, linkedSource),
+  ]);
+  const server = await createServer({
+    root: app,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [samblUi()],
+    resolve: { alias: { shared: common } },
+    server: { middlewareMode: true, watch: null, fs: { allow: [root] } },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const stylesheet = 'virtual:sambl-ui-config/styles.css';
+    const css = async () => (await server.transformRequest(stylesheet))?.code ?? '';
+    await server.transformIndexHtml(
+      '/index.html',
+      '<script type="module" src="/main.tsx"></script>',
+    );
+    expect(await css()).toContain('.button__root');
+    const add = vi.spyOn(server.watcher, 'add');
+    await rm(linked);
+    server.watcher.emit('unlink', linked);
+    await vi.waitFor(async () => expect(await css()).not.toContain('.button__root'));
+    await vi.waitFor(() => expect(add).toHaveBeenCalledWith(linked));
+    await writeFile(linked, linkedSource);
+    server.watcher.emit('add', linked);
+    await vi.waitFor(async () => expect(await css()).toContain('.button__root'));
   } finally {
     await server.close();
   }

@@ -186,6 +186,9 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
             (await resolveSource(env, request, importer)) ??
             (await env.pluginContainer.resolveId(request, importer))?.id,
         );
+        // Chokidar drops a file watch after unlink. Re-arm direct links that remain
+        // in the source graph so a recreated file produces another add event.
+        if (type === 'delete') watched.delete(path);
         watchLinks(runtime.files());
         if (!update) return;
       }
