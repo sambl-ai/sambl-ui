@@ -22,9 +22,9 @@ export async function openProject(root: string, options: ProjectOptions) {
   let active = await prepareProject(await discover(), options);
   let pending = Promise.resolve();
 
-  async function refresh(file: string, update: boolean) {
+  async function refresh(file: string | undefined, update: boolean) {
     const current = active.paths;
-    const known = current.inputs.includes(file);
+    const known = file !== undefined && current.inputs.includes(file);
     // A half-written custom JSON file must report an error instead of selecting the starter kit.
     const paths = known && update ? current : await discover();
     if (!known && paths.contract === current.contract && paths.config === current.config) return;
@@ -34,6 +34,12 @@ export async function openProject(root: string, options: ProjectOptions) {
   return {
     get current() {
       return active;
+    },
+    sync() {
+      // A JSON file created during the watcher's initial scan may have no add event.
+      const next = pending.then(() => refresh(undefined, false));
+      pending = next.catch(() => undefined);
+      return next;
     },
     change(id: string, event: 'create' | 'update' | 'delete') {
       const file = resolve(id);

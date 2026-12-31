@@ -26,6 +26,26 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
   let resolveSource: ReturnType<typeof createIdResolver>;
   const watched = new Set<string>();
   const openedPages = new Set<string>();
+  function invalidateVirtualModules(server: ViteDevServer) {
+    let hadLoadedModule = false;
+    for (const env of Object.values(server.environments)) {
+      runtimes.delete(env);
+      for (const id of [resolvedId, resolvedStylesheetId]) {
+        const module = env.moduleGraph.getModuleById(id);
+        if (!module) continue;
+        hadLoadedModule = true;
+        env.moduleGraph.invalidateModule(module);
+      }
+    }
+    return hadLoadedModule;
+  }
+  async function syncWatchedProject(server: ViteDevServer) {
+    const previous = session.current;
+    await session.sync();
+    server.watcher.add(session.current.paths.inputs);
+    if (session.current !== previous && invalidateVirtualModules(server))
+      server.ws.send({ type: 'full-reload' });
+  }
   function watchLinks(files: string[]) {
     if (!watcher) return;
     for (const file of files) {
@@ -63,12 +83,23 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
       runtimes.delete(this.environment);
       for (const input of session.current.paths.inputs) this.addWatchFile(input);
     },
-    configureServer(server) {
+    async configureServer(server) {
       watcher = server.watcher;
       watched.clear();
       openedPages.clear();
       watcher.add(session.current.paths.inputs);
       if (options.scan) watcher.add(resolve(paths.root, options.scan));
+      // Vite can return the dev server before Chokidar finishes its initial scan.
+      // Recheck discovery once it is watching so files created meanwhile are not lost.
+      watcher.once('ready', () => {
+        void syncWatchedProject(server).catch((error: unknown) =>
+          server.config.logger.error(
+            error instanceof Error ? (error.stack ?? error.message) : String(error),
+          ),
+        );
+      });
+      // The watcher can also become ready while Vite initializes other plugins.
+      await syncWatchedProject(server);
     },
     transformIndexHtml: {
       order: 'pre',
@@ -83,13 +114,7 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
           return;
         // Add only served pages, before Vite starts warming their module scripts.
         openedPages.add(file);
-        for (const env of Object.values(server.environments)) {
-          runtimes.delete(env);
-          for (const id of [resolvedId, resolvedStylesheetId]) {
-            const module = env.moduleGraph.getModuleById(id);
-            if (module) env.moduleGraph.invalidateModule(module);
-          }
-        }
+        invalidateVirtualModules(server);
       },
     },
     // Runs before hotUpdate and even when HMR is disabled or the virtual module is still unused.
