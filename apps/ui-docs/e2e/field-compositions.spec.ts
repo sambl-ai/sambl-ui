@@ -224,7 +224,7 @@ test('masks typed and pasted phone numbers and keeps native required validation'
   const phone = frame.getByRole('textbox', { name: 'Phone number', exact: true });
   await expect(phone).toHaveAttribute('required', '');
   await expect(phone).toHaveAttribute('autocomplete', 'tel');
-  await expect(phone).toHaveAttribute('placeholder', '+1 202 555 01 23');
+  await expect(phone).toHaveAttribute('placeholder', '+9 999 999 99 99');
   expect(await phone.evaluate((node: HTMLInputElement) => node.validity.valueMissing)).toBe(true);
   await phone.pressSequentially('12025550123');
   await expect(phone).toHaveValue('+1 202 555 01 23');
@@ -237,6 +237,7 @@ test('masks typed and pasted phone numbers and keeps native required validation'
   await page.getByRole('button', { name: 'Code', exact: true }).click();
   const jsx = page.locator('pre[aria-label="Generated JSX"]');
   await expect(jsx).toContainText('mask="+9 999 999 99 99"');
+  await expect(jsx).toContainText('placeholder="+9 999 999 99 99"');
   await expect(jsx).toContainText('<Field.Root required>');
   await expect(jsx).not.toContainText('RequiredIndicator');
 });
