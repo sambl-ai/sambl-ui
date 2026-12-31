@@ -90,6 +90,7 @@ jobs:
             filters: --filter @sambl/ui-config --filter @sambl/token-contract
           - name: App and tooling tests
             task: test
+            storybook: true
             filters: >-
               --filter '@sambl/*' --filter '!@sambl/ui' --filter '!@sambl/icons'
               --filter '!@sambl/ui-config' --filter '!@sambl/token-contract'
@@ -106,6 +107,9 @@ jobs:
           path: packages
       # Run each package script once, without traversing Turbo's dependency test graph again.
       - run: pnpm --fail-if-no-match --workspace-concurrency=1 ${{ matrix.filters }} run ${{ matrix.task }}
+      - name: Build Storybook
+        if: matrix.storybook
+        run: pnpm --fail-if-no-match --filter @sambl/ui-storybook build
       - if: matrix.circular
         run: |
           pnpm --filter @sambl/ui generate:default

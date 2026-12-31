@@ -64,8 +64,7 @@ jobs:
             test "$CONFIRMATION" = PUBLISH
             test "$RELEASE_REF" = refs/heads/main
           fi
-      - &require-ci
-        name: Require successful package CI for this commit
+      - name: Require successful package CI for this commit
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node tooling/scripts/release-ci.mjs
@@ -244,7 +243,10 @@ jobs:
           npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3
           test "$(npm --version)" = 11.21.3
       # A rerun or environment approval can outlive the original CI result.
-      - *require-ci
+      - name: Recheck package CI before npm authentication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tooling/scripts/release-ci.mjs
       - name: Configure first-publish token
         if: inputs.auth == 'bootstrap'
         env:
