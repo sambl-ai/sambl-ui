@@ -13,13 +13,13 @@ export function adaptProjectCommands(content, packageManager) {
   if (packageManager === 'pnpm') return content;
   const runner = packageManager === 'npm' ? 'npx' : packageManager;
   const create = {
-    npm: 'npx @sambl/create-sambl-app',
-    yarn: 'yarn create @sambl/sambl-app',
-    bun: 'bunx @sambl/create-sambl-app',
+    npm: 'npx @sambl/create-app',
+    yarn: 'yarn create @sambl/app',
+    bun: 'bunx @sambl/create-app',
   }[packageManager];
   return content
     .replace(/\bpnpm (?:exec )?(sambl-[\w-]+|playwright|tsc)\b/g, `${runner} $1`)
-    .replace(/\bpnpm create @sambl\/sambl-app\b([^\n`;&|]*)/g, (_, args) => {
+    .replace(/\bpnpm create @sambl\/app\b([^\n`;&|]*)/g, (_, args) => {
       const flag = /--package-manager(?:\s+|=)\w+/;
       const selection = `--package-manager ${packageManager}`;
       return flag.test(args)
