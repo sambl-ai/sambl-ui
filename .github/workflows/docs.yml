@@ -1,0 +1,48 @@
+name: Build UI docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SAMBL_DOCS_ORIGIN: ${{ vars.SAMBL_DOCS_ORIGIN }}
+      SAMBL_REFERENCE_PRODUCTION: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - name: Build and prerender the documentation
+        run: pnpm exec turbo run build --filter=@sambl/ui-docs
+      - name: Check static output
+        run: |
+          test -s apps/ui-docs/dist/index.html
+          test -s apps/ui-docs/dist/actions/button.html
+          test -s apps/ui-docs/dist/404.html
+          if [[ -n "$SAMBL_DOCS_ORIGIN" ]]; then
+            test -s apps/ui-docs/dist/sitemap.xml
+          fi
+      - run: pnpm --filter @sambl/ui-docs exec playwright install --with-deps chromium
+      - name: Exercise the production build in Chromium
+        run: pnpm --filter @sambl/ui-docs test:e2e --workers=2
+      - name: Save the static site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sambl-ui-docs-${{ github.sha }}
+          path: apps/ui-docs/dist/
+          if-no-files-found: error
+          retention-days: 14
