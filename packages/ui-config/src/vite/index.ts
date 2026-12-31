@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { createIdResolver, type Environment, type Plugin, type ViteDevServer } from 'vite';
 import { platformModuleName } from '../index';
 import { isProjectFile } from '../internal/project-discovery';
 import { type ActiveProject, openProject } from '../internal/project-session';
 import { type SourcePaths, sourcePaths } from './internal/entries';
+import { watchLinkedFiles } from './internal/linked-files';
 import { createRuntime, type SamblUiOptions } from './internal/runtime';
 
 export type { SamblUiOptions };
@@ -24,7 +25,7 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
   let paths: SourcePaths;
   let watcher: ViteDevServer['watcher'] | undefined;
   let resolveSource: ReturnType<typeof createIdResolver>;
-  const watched = new Set<string>();
+  let linked: ReturnType<typeof watchLinkedFiles> | undefined;
   const openedPages = new Set<string>();
   function invalidateVirtualModules(server: ViteDevServer) {
     let hadLoadedModule = false;
@@ -45,19 +46,6 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
     server.watcher.add(session.current.paths.inputs);
     if (session.current !== previous && invalidateVirtualModules(server))
       server.ws.send({ type: 'full-reload' });
-  }
-  function watchLinks(files: string[]) {
-    if (!watcher) return;
-    for (const file of files) {
-      if (
-        watched.has(file) ||
-        file.startsWith(`${paths.root}${sep}`) ||
-        file.includes(`${sep}node_modules${sep}`)
-      )
-        continue;
-      watched.add(file);
-      watcher.add(file);
-    }
   }
 
   return {
@@ -85,7 +73,8 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
     },
     async configureServer(server) {
       watcher = server.watcher;
-      watched.clear();
+      linked?.close();
+      linked = watchLinkedFiles(server);
       openedPages.clear();
       watcher.add(session.current.paths.inputs);
       if (options.scan) watcher.add(resolve(paths.root, options.scan));
@@ -100,6 +89,10 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
       });
       // The watcher can also become ready while Vite initializes other plugins.
       await syncWatchedProject(server);
+    },
+    closeBundle() {
+      linked?.close();
+      linked = undefined;
     },
     transformIndexHtml: {
       order: 'pre',
@@ -161,7 +154,7 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
         const active = await runtime;
         if (env.mode === 'build') {
           for (const file of [...project.paths.inputs, ...active.files()]) this.addWatchFile(file);
-        } else watchLinks(active.files());
+        } else linked?.update(env, active.files());
         if (id === resolvedStylesheetId) return active.cssSource();
         return active.moduleSource(options.stylesheet !== 'inline');
       } catch (error) {
@@ -179,17 +172,17 @@ export function samblUi(options: SamblUiOptions = {}): Plugin {
         const path = resolve(file);
         const runtime = await cached.runtime;
         if (!runtime.matches(path)) return;
+        // An editor can replace a linked file before Vite delivers the unlink.
+        const deleted = type === 'delete' ? path : undefined;
+        const removed = deleted !== undefined && !(linked?.tracked(path) && existsSync(path));
         const update = await runtime.update(
           path,
-          type === 'delete' ? undefined : await read(),
+          removed ? undefined : await read(),
           async (request, importer) =>
             (await resolveSource(env, request, importer)) ??
             (await env.pluginContainer.resolveId(request, importer))?.id,
         );
-        // Chokidar drops a file watch after unlink. Re-arm direct links that remain
-        // in the source graph so a recreated file produces another add event.
-        if (type === 'delete') watched.delete(path);
-        watchLinks(runtime.files());
+        linked?.update(env, runtime.files(), deleted, removed);
         if (!update) return;
       }
       // Keep normal HMR for the application's own modules and let Vite find the boundaries.

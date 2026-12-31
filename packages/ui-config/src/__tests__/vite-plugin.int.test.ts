@@ -107,46 +107,63 @@ it('discovers project config created before the watcher reports ready', async ()
   }
 });
 
-it('watches a linked source again after it is deleted and recreated', async () => {
-  const app = join(root, 'app');
-  const common = join(root, 'common');
-  await Promise.all([mkdir(app), mkdir(common)]);
-  const linked = join(common, 'widget.tsx');
-  const linkedSource = `import { Button } from '@sambl/ui'; export const widget = <Button.Root />;`;
-  await Promise.all([
-    writeFile(join(app, 'index.html'), '<script type="module" src="/main.tsx"></script>'),
-    writeFile(join(app, 'main.tsx'), "import 'virtual:sambl-ui-config'; import 'shared/widget';"),
-    writeFile(linked, linkedSource),
-  ]);
-  const server = await createServer({
-    root: app,
-    configFile: false,
-    logLevel: 'silent',
-    plugins: [samblUi()],
-    resolve: { alias: { shared: common } },
-    server: { middlewareMode: true, watch: null, fs: { allow: [root] } },
-    optimizeDeps: { noDiscovery: true },
-  });
-  try {
-    const stylesheet = 'virtual:sambl-ui-config/styles.css';
-    const css = async () => (await server.transformRequest(stylesheet))?.code ?? '';
-    await server.transformIndexHtml(
-      '/index.html',
-      '<script type="module" src="/main.tsx"></script>',
-    );
-    expect(await css()).toContain('.button__root');
-    const add = vi.spyOn(server.watcher, 'add');
-    await rm(linked);
-    server.watcher.emit('unlink', linked);
-    await vi.waitFor(async () => expect(await css()).not.toContain('.button__root'));
-    await vi.waitFor(() => expect(add).toHaveBeenCalledWith(linked));
-    await writeFile(linked, linkedSource);
-    server.watcher.emit('add', linked);
-    await vi.waitFor(async () => expect(await css()).toContain('.button__root'));
-  } finally {
-    await server.close();
-  }
-});
+it.each(['native', 'manual'])(
+  'restores a linked source after unlink (%s watcher)',
+  async (mode) => {
+    const app = join(root, 'app');
+    const common = join(root, 'common');
+    await Promise.all([mkdir(app), mkdir(common)]);
+    const linked = join(common, 'widget.tsx');
+    const linkedSource = `import { Button } from '@sambl/ui'; export const widget = <Button.Root />;`;
+    await Promise.all([
+      writeFile(join(app, 'index.html'), '<script type="module" src="/main.tsx"></script>'),
+      writeFile(join(app, 'main.tsx'), "import 'virtual:sambl-ui-config'; import 'shared/widget';"),
+      writeFile(linked, linkedSource),
+    ]);
+    const server = await createServer({
+      root: app,
+      configFile: false,
+      logLevel: 'silent',
+      plugins: [samblUi()],
+      resolve: { alias: { shared: common } },
+      server: { middlewareMode: true, watch: mode === 'manual' ? null : {}, fs: { allow: [root] } },
+      optimizeDeps: { noDiscovery: true },
+    });
+    try {
+      const stylesheet = 'virtual:sambl-ui-config/styles.css';
+      const css = async () => (await server.transformRequest(stylesheet))?.code ?? '';
+      await server.transformIndexHtml(
+        '/index.html',
+        '<script type="module" src="/main.tsx"></script>',
+      );
+      // Simulate a dropped file watch. No native add event will come from Vite.
+      const add = vi.spyOn(server.watcher, 'add').mockReturnThis();
+      expect(await css()).toContain('.button__root');
+      add.mockClear();
+      await rm(linked);
+      server.watcher.emit('unlink', linked);
+      await vi.waitFor(async () => expect(await css()).not.toContain('.button__root'));
+      await writeFile(linked, linkedSource);
+      if (mode === 'manual') server.watcher.emit('add', linked);
+      await vi.waitFor(async () => expect(await css()).toContain('.button__root'));
+      expect(add).toHaveBeenCalledWith(linked);
+      expect(add).not.toHaveBeenCalledWith(common);
+
+      // A delayed unlink can arrive after an editor has replaced the file.
+      // A new file watch skips its initial contents and may never emit an add.
+      await rm(linked);
+      await writeFile(linked, linkedSource.replaceAll('Button', 'Slider'));
+      server.watcher.emit('unlink', linked);
+      await vi.waitFor(async () => {
+        const updated = await css();
+        expect(updated).toContain('.slider__root');
+        expect(updated).not.toContain('.button__root');
+      });
+    } finally {
+      await server.close();
+    }
+  },
+);
 
 it('rejects an accidentally duplicated plugin before emitting assets', async () => {
   await expect(
