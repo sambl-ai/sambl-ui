@@ -14,9 +14,13 @@ For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist
 
 ## First publication
 
-An npm trusted publisher can be configured only after a package exists on npm. For the first publication of currently unpublished names, create a short-lived npm granular access token with publish access to the `@sambl` organization. The unscoped `create-sambl-app` name requires separate ownership or permission on npm; confirm that the token can publish it too. For unattended publication the granular token needs package write access and the Bypass 2FA option, subject to organization policy. Keep account 2FA enabled. Never put a token into a repository variable or a workflow input.
+For new package names, start with a short-lived [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/). Use a dedicated publisher account with only the necessary package access.
 
-In GitHub, open **sambl-ai/sambl-ui → Settings → Environments → npm**. Create the `npm` environment and add `NPM_BOOTSTRAP_TOKEN` as an environment secret. Configure required reviewers for the environment if your GitHub plan supports them. No GitHub repository variables are required. If environment secrets are unavailable, a repository secret with the same name is also resolved by the workflow, but the `npm` environment remains part of the publish job.
+1. Under **Packages and scopes**, select **Read and write (publish and stage)**. The **Organizations** permission only manages organization settings.
+2. Cover both the `@sambl` scope and the unscoped `create-sambl-app` package. A scope-only token cannot publish the CLI. If the new name cannot be selected yet, use **All Packages** on the limited publisher account for this first release.
+3. For this unattended direct publish, select **Bypass two-factor authentication** if your organization permits it. Keep account 2FA enabled. Store the token only as a secret and revoke it after the first successful release.
+
+In GitHub, open **sambl-ai/sambl-ui → Settings → Environments → npm**. Create the `npm` environment and add `NPM_BOOTSTRAP_TOKEN` as an environment secret. Restrict the environment to the `main` branch. Configure required reviewers if your GitHub plan supports them. No GitHub repository variables are required for npm. See the [documentation pipeline](docs-pipeline.md) for its optional site origin. If environment secrets are unavailable, a repository secret with the same name is also resolved by the workflow, but the `npm` environment remains part of the publish job.
 
 Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `bootstrap`. A dry run first is recommended. The verification job has no npm publishing credentials. Only the gated publish job can read the token. If a partial release fails, rerun at the same commit and tag; the workflow checks each existing version against the archive before continuing. Revoke and remove the bootstrap token as soon as all six packages exist. Create the trusted publishers close to the next release so their initial validation window stays open.
 
