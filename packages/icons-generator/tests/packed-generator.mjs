@@ -1,19 +1,26 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const { values } = parseArgs({ options: { packs: { type: 'string' } } });
+assert(
+  values.packs === undefined || isAbsolute(values.packs),
+  '--packs must be an absolute directory',
+);
 const temporary = await mkdtemp(join(tmpdir(), 'sambl-icons-pack-'));
 const run = (command, args, cwd = temporary) =>
   execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 try {
   const version = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version;
-  const archive = join(temporary, `sambl-icons-generator-${version}.tgz`);
-  run('pnpm', ['pack', '--pack-destination', temporary], root);
+  const archive = join(values.packs ?? temporary, `sambl-icons-generator-${version}.tgz`);
+  if (values.packs) await access(archive);
+  else run('pnpm', ['pack', '--pack-destination', temporary], root);
   await writeFile(join(temporary, 'package.json'), '{"private":true,"type":"module"}\n');
   run('pnpm', ['add', archive, '--ignore-scripts']);
   const installed = join(temporary, 'node_modules', '@sambl', 'icons-generator');
