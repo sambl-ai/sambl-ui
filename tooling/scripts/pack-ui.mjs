@@ -40,6 +40,7 @@ for (const folder of packages) {
     execFileSync('tar', ['-xOzf', archive, `package/${path}`], { encoding: 'utf8' });
   const manifest = JSON.parse(extract('package.json'));
   assert.equal(manifest.name, name);
+  assert.equal(manifest.devDependencies, undefined, `${name} contains development dependencies`);
   assert(!manifest.private && manifest.publishConfig?.access === 'public', name);
   assert.equal(manifest.license, 'MIT');
   assert.doesNotMatch(JSON.stringify(manifest), /"(?:workspace:|catalog:|link:|file:)/);

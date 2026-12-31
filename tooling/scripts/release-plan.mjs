@@ -57,6 +57,11 @@ function validateManifest(manifest, folder, name, { packed = true } = {}) {
   assert.equal(manifest.repository?.url, repositoryUrl);
   assert.equal(manifest.repository?.directory, `packages/${folder}`);
   if (packed) {
+    assert.equal(
+      manifest.devDependencies,
+      undefined,
+      `${name} was packed without the workspace hook`,
+    );
     for (const field of [
       'dependencies',
       'optionalDependencies',
