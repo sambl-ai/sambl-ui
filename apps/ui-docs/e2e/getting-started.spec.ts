@@ -19,7 +19,7 @@ test('opens the creation guide, copies a command and follows Core with the keybo
   await expect(page.locator('#layout')).toContainText('apps/web');
   const create = page.locator('#create');
   await expect(create.locator('pre[aria-label="Create a Next.js app"]')).toContainText(
-    'pnpm create @sambl/sambl-app my-app --template next',
+    'pnpm create @sambl/app my-app --template next',
   );
   await create.getByRole('button', { name: 'Copy Create a Next.js app' }).click();
   await expect(
@@ -30,7 +30,7 @@ test('opens the creation guide, copies a command and follows Core with the keybo
   ).toContainText('Copied');
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toContain('pnpm create @sambl/sambl-app my-app --template next');
+    .toContain('pnpm create @sambl/app my-app --template next');
   await guides.getByRole('link', { name: 'Core', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/get-started\/core$/);

@@ -12,7 +12,7 @@ export const gettingStartedSections = [
 ] as const;
 
 export const gettingStartedText = [
-  'Create Sambl App with pnpm create @sambl/sambl-app my-app. Choose Next.js or TanStack Start with --template. The default is TanStack Start.',
+  'Create Sambl App with the @sambl/create-app package and pnpm create @sambl/app my-app. Choose Next.js or TanStack Start with --template. The default is TanStack Start.',
   'Choose --layout single or --layout monorepo. The monorepo uses Turborepo, keeps the web app in apps/web and runs dev, build and typecheck from the root.',
   'The generated project uses pnpm by default. Set --package-manager npm, yarn or bun. Add --no-install to create files without installing dependencies.',
   'Use the project-intake skill and docs/brief.md. Run Vitest, Playwright, axe and Biome, and optionally install Git hooks.',
@@ -35,9 +35,10 @@ export function GettingStartedGuide() {
       <Box as="section" id="create" className="ui-doc-section">
         <SectionHeading id="create" title="Create an app" />
         <p>
-          Use Node.js 26 LTS for a new project. The default template is TanStack Start. Pass{' '}
-          <code>--template next</code> for Next.js App Router. Both templates include the Sambl
-          provider, example components and automatic generation of the active design configuration.
+          Use the <code>@sambl/create-app</code> package with Node.js 26 LTS for a new project. The
+          default template is TanStack Start. Pass <code>--template next</code> for Next.js App
+          Router. Both templates include the Sambl provider, example components and automatic
+          generation of the active design configuration.
         </p>
         <p>
           Put reusable components in <code>src/components</code> and keep route files in{' '}
@@ -45,10 +46,10 @@ export function GettingStartedGuide() {
           starters include Axios, Zod, TanStack Query, Form, Pacer, Table and Virtual. Import the
           tools your application uses.
         </p>
-        <CodeBlock title="Create a TanStack app" source="pnpm create @sambl/sambl-app my-app" />
+        <CodeBlock title="Create a TanStack app" source="pnpm create @sambl/app my-app" />
         <CodeBlock
           title="Create a Next.js app"
-          source="pnpm create @sambl/sambl-app my-app --template next"
+          source="pnpm create @sambl/app my-app --template next"
         />
       </Box>
       <Box as="section" id="layout" className="ui-doc-section">
@@ -61,7 +62,7 @@ export function GettingStartedGuide() {
         </p>
         <CodeBlock
           title="Create a Next.js monorepo"
-          source="pnpm create @sambl/sambl-app my-app --template next --layout monorepo"
+          source="pnpm create @sambl/app my-app --template next --layout monorepo"
         />
         <CodeBlock
           title="Start either project"
@@ -78,11 +79,11 @@ pnpm dev`}
         </p>
         <CodeBlock
           title="Set the package manager explicitly"
-          source="pnpm create @sambl/sambl-app my-app --template next --package-manager pnpm"
+          source="pnpm create @sambl/app my-app --template next --package-manager pnpm"
         />
         <CodeBlock
           title="Generate files without installing"
-          source="pnpm create @sambl/sambl-app my-app --template tanstack --no-install"
+          source="pnpm create @sambl/app my-app --template tanstack --no-install"
         />
       </Box>
       <Box as="section" id="workflow" className="ui-doc-section">

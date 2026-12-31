@@ -42,14 +42,14 @@ bun sambl-ui-config typegen && bun tsc --noEmit`,
 });
 
 test('keeps the chosen package manager for the generated project as well as the launcher', () => {
-  const start = 'pnpm create @sambl/sambl-app my-app --template next';
+  const start = 'pnpm create @sambl/app my-app --template next';
   for (const manager of ['npm', 'yarn', 'bun']) {
     const launcher =
       manager === 'npm'
-        ? 'npx @sambl/create-sambl-app'
+        ? 'npx @sambl/create-app'
         : manager === 'bun'
-          ? 'bunx @sambl/create-sambl-app'
-          : `${manager} create @sambl/sambl-app`;
+          ? 'bunx @sambl/create-app'
+          : `${manager} create @sambl/app`;
     const expected = `${launcher} my-app --template next --package-manager ${manager}`;
     assert.equal(managerCommand(start, manager), expected);
     assert.equal(managerCommand(`${start} --package-manager pnpm`, manager), expected);

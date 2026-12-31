@@ -92,7 +92,7 @@ test('guide cards, section links, and package manager commands work together', a
       .first()
       .getByRole('button', { name: 'npm', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('main')).toContainText('npx @sambl/create-sambl-app');
+  await expect(page.getByRole('main')).toContainText('npx @sambl/create-app');
   await page
     .getByRole('group', { name: /package manager/ })
     .first()
