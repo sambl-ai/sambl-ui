@@ -81,11 +81,12 @@ jobs:
         shell: bash
         env:
           DIST_TAG: ${{ inputs.dist_tag }}
+          PUBLISH_TAG: ${{ inputs.publish && inputs.dist_tag || '' }}
         run: |
           set -euo pipefail
           packs="$(pnpm -s ui:pack | tail -n 1)"
           pnpm -C packages/create-app pack --pack-destination "$packs"
-          node tooling/scripts/release-plan.mjs prepare "$packs" "$GITHUB_SHA"
+          node tooling/scripts/release-plan.mjs prepare "$packs" "$GITHUB_SHA" "$PUBLISH_TAG"
           node tooling/scripts/release-publish.mjs plan "$packs" "$GITHUB_SHA" "$DIST_TAG"
           mkdir -p release
           cp "$packs"/*.tgz "$packs"/release-plan.json "$packs"/manifest.json release/
@@ -214,7 +215,7 @@ jobs:
     needs: verify
     if: inputs.publish == true && github.repository == 'sambl-ai/sambl-ui' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # Setup and sequential uploads, then one five-minute verification window.
+    # Only the uploads need npm credentials. verify-npm.yml checks availability.
     timeout-minutes: 15
     environment: npm
     permissions:
@@ -229,6 +230,7 @@ jobs:
             tooling/scripts/release-ci.mjs
             tooling/scripts/release-plan.mjs
             tooling/scripts/release-publish.mjs
+            tooling/scripts/release-registry.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -260,4 +262,5 @@ jobs:
       - name: Publish in dependency order
         env:
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org
-        run: node tooling/scripts/release-publish.mjs publish release "$GITHUB_SHA" "${{ inputs.dist_tag }}"
+          DIST_TAG: ${{ inputs.dist_tag }}
+        run: node tooling/scripts/release-publish.mjs publish release "$GITHUB_SHA" "$DIST_TAG" "$GITHUB_STEP_SUMMARY"

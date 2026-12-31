@@ -67,7 +67,7 @@ export async function fixture(t) {
   }
   await writeFile(
     join(directory, 'release-plan.json'),
-    JSON.stringify({ schemaVersion: 1, commit, packages: entries }),
+    JSON.stringify({ schemaVersion: 1, commit, publishTag: 'beta', packages: entries }),
   );
   return { directory, entries };
 }
@@ -85,6 +85,15 @@ export async function publishFixture(t, visibilityDelayMs = 0) {
     },
   };
   const fetchVersion = async (url, options) => {
+    const { pathname } = new URL(url);
+    if (pathname.endsWith('.tgz')) {
+      const entry = entries.find(
+        ({ name }) => pathname === `/${name}/-/${name.split('/')[1]}-${version}.tgz`,
+      );
+      assert(entry, `Unexpected tarball URL ${url}`);
+      assert(published.has(entry.name) && elapsed >= visibleAt.get(entry.name));
+      return new Response(await readFile(join(directory, entry.file)));
+    }
     const [, encoded, selector] = new URL(url).pathname.split('/');
     const name = decodeURIComponent(encoded);
     const value = published.get(name);

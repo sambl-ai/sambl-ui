@@ -179,11 +179,12 @@ export async function inspectRelease(directory, { checkSource = false } = {}) {
   return entries;
 }
 
-export async function prepareRelease(directory, commit) {
+export async function prepareRelease(directory, commit, publishTag = null) {
   assert.match(commit, /^[0-9a-f]{40}$/);
   const plan = {
     schemaVersion: 1,
     commit,
+    publishTag,
     packages: await inspectRelease(directory, { checkSource: true }),
   };
   await writeFile(join(directory, 'release-plan.json'), `${JSON.stringify(plan, null, 2)}\n`);
@@ -199,12 +200,12 @@ export async function checkRelease(directory, expectedCommit) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [mode, directory, commit] = process.argv.slice(2);
+  const [mode, directory, commit, publishTag] = process.argv.slice(2);
   assert(['prepare', 'check'].includes(mode), 'Use prepare or check');
   assert(directory && commit, 'Pass the archive directory and commit SHA');
   const plan =
     mode === 'prepare'
-      ? await prepareRelease(resolve(directory), commit)
+      ? await prepareRelease(resolve(directory), commit, publishTag || null)
       : await checkRelease(resolve(directory), commit);
   console.log(
     `${mode === 'prepare' ? 'Prepared' : 'Checked'} ${plan.packages.length} release archives from ${plan.commit}`,

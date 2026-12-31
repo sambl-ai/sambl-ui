@@ -13,12 +13,8 @@ import {
   version,
 } from './release-fixtures.mjs';
 import { checkRelease, inspectRelease } from './release-plan.mjs';
-import {
-  assertPublishContext,
-  publishedVersion,
-  releasePackages,
-  validateTag,
-} from './release-publish.mjs';
+import { assertPublishContext, releasePackages } from './release-publish.mjs';
+import { publishedVersion, validateTag } from './release-registry.mjs';
 
 test('checks six packed archives and immutable hashes', async (t) => {
   const { directory, entries } = await fixture(t);
@@ -119,55 +115,6 @@ test('publishes verified archives in dependency order and skips them on retry', 
   assert.deepEqual(names, releaseOrder);
 });
 
-test('only polls outstanding packages while the version or tag is delayed', async (t) => {
-  const { options, names } = await publishFixture(t);
-  const fetchVersion = async (url, init) => {
-    if (!names.length) return options.fetchVersion(url, init);
-    assert.deepEqual(names, releaseOrder);
-    const [, encoded, selector] = new URL(url).pathname.split('/');
-    const elapsed = options.clock.now();
-    if (decodeURIComponent(encoded) !== releaseOrder[0]) {
-      assert.equal(elapsed, 0);
-      return options.fetchVersion(url, init);
-    }
-    if (elapsed < 35_000) return { status: 404 };
-    if (elapsed < 40_000) return { status: 503 };
-    if (elapsed < 45_000) throw new DOMException('Read timed out', 'TimeoutError');
-    if (elapsed < 50_000 && selector === 'beta') {
-      return Response.json({ name: releaseOrder[0], version: '0.0.1' });
-    }
-    return options.fetchVersion(url, init);
-  };
-  await releasePackages({ ...options, fetchVersion });
-  assert.equal(options.clock.now(), 50_000);
-  assert.deepEqual(names, releaseOrder);
-});
-
-test('six 127-second registry delays share one wait without publishing twice', async (t) => {
-  const { options, names } = await publishFixture(t, 127_000);
-  await releasePackages(options);
-  assert.equal(options.clock.now(), 130_000);
-  assert.deepEqual(names, releaseOrder);
-});
-
-test('can verify icons when the package document and cached URLs still return 404', async (t) => {
-  const { options, names } = await publishFixture(t);
-  const cached = new Set();
-  const fetchVersion = async (url, init) => {
-    const [, encoded, selector] = new URL(url).pathname.split('/');
-    if (decodeURIComponent(encoded) !== '@sambl/icons') return options.fetchVersion(url, init);
-    if (!selector || cached.has(url)) return { status: 404 };
-    if (options.clock.now() < 127_000) {
-      cached.add(url);
-      return { status: 404 };
-    }
-    return options.fetchVersion(url, init);
-  };
-  await releasePackages({ ...options, fetchVersion });
-  assert.equal(options.clock.now(), 130_000);
-  assert.deepEqual(names, releaseOrder);
-});
-
 test('a failed upload stops later writes and the next run only publishes the missing CLI', async (t) => {
   const { options, names } = await publishFixture(t);
   const publishArchive = async (archive, tag) => {
@@ -198,30 +145,6 @@ test('stops at the first npm CLI error and never retries an upload', async (t) =
   assert.equal(options.clock.now(), 0);
 });
 
-test('one five-minute deadline lists unresolved uploads and allows a read-only retry', async (t) => {
-  const { options, names } = await publishFixture(t);
-  const fetchVersion = (url, init) =>
-    decodeURIComponent(url).includes('@sambl/icons')
-      ? { status: 404 }
-      : options.fetchVersion(url, init);
-  await assert.rejects(releasePackages({ ...options, fetchVersion }), (error) => {
-    assert.match(error.message, /verification timed out after 300s/);
-    assert.match(error.message, /@sambl\/icons-generator@/);
-    assert.match(error.message, /@sambl\/icons@/);
-    assert.doesNotMatch(error.message, /@sambl\/ui@/);
-    return true;
-  });
-  assert.equal(options.clock.now(), 300_000);
-  assert.deepEqual(names, releaseOrder);
-  // A package document can show a release before the version URL.
-  const retryLookup = (url, init) =>
-    new URL(url).pathname.endsWith(`/${version}`)
-      ? { status: 404 }
-      : options.fetchVersion(url, init);
-  assert.equal((await releasePackages({ ...options, fetchVersion: retryLookup })).existing, 6);
-  assert.deepEqual(names, releaseOrder);
-});
-
 test('never treats registry errors as a missing version during preflight', async (t) => {
   const { options, names } = await publishFixture(t);
   const fetchVersion = (url) => ({
@@ -244,28 +167,6 @@ test('a conflict on the last package blocks every write before publishing starts
   assert.deepEqual(names, []);
 });
 
-test('permanent registry errors stop verification immediately', async (t) => {
-  const { options, names } = await publishFixture(t);
-  const fetchVersion = () => ({ status: names.length ? 403 : 404 });
-  await assert.rejects(releasePackages({ ...options, fetchVersion }), /HTTP 403/);
-  assert.equal(options.clock.now(), 0);
-  assert.deepEqual(names, releaseOrder);
-});
-
-test('rejects a different archive immediately after publishing', async (t) => {
-  const { options, names, published } = await publishFixture(t);
-  const publishArchive = async (archive, tag) => {
-    await options.publishArchive(archive, tag);
-    published.get(names[0]).dist.integrity = 'sha512-mismatch';
-  };
-  await assert.rejects(
-    releasePackages({ ...options, publishArchive }),
-    /differs from verified archive/,
-  );
-  assert.equal(options.clock.now(), 0);
-  assert.deepEqual(names, releaseOrder);
-});
-
 test('requires a main workflow run and a prerelease tag', () => {
   validateTag('beta', [{ version }]);
   assert.throws(() => validateTag('latest', [{ version }]));
@@ -273,4 +174,26 @@ test('requires a main workflow run and a prerelease tag', () => {
   assert.throws(() =>
     assertPublishContext(commit, { ...context, GITHUB_REF: 'refs/heads/feature' }),
   );
+});
+
+test('accepting all six archives finishes publication without any more registry reads', async (t) => {
+  const { options, names } = await publishFixture(t, 368_000);
+  const fetchVersion = (url, init) => {
+    assert.equal(names.length, 0, 'unexpected registry read after submission started');
+    return options.fetchVersion(url, init);
+  };
+  const result = await releasePackages({ ...options, fetchVersion });
+  assert.equal(result.pending.length, 6);
+  assert.equal(options.clock.now(), 0);
+  assert.deepEqual(names, releaseOrder);
+});
+
+test('a dry-run plan or a different tag cannot authorize an upload', async (t) => {
+  const { options, names } = await publishFixture(t);
+  await assert.rejects(releasePackages({ ...options, tag: 'next' }), /Publish tag/);
+  const path = join(options.directory, 'release-plan.json');
+  const plan = JSON.parse(await readFile(path, 'utf8'));
+  await writeFile(path, JSON.stringify({ ...plan, publishTag: null }));
+  await assert.rejects(releasePackages(options), /Publish tag/);
+  assert.deepEqual(names, []);
 });

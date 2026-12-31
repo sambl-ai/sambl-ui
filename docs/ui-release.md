@@ -18,13 +18,23 @@ The workflow packs each release candidate once from a clean checkout. It checks 
 
 The [verification jobs](ui-audit.md#github-actions) check the same candidate in parallel. Each job validates the release plan against the commit and archive hashes. The CLI creates both single-app and monorepo projects from the packed Next.js and TanStack templates. After all jobs and coverage thresholds pass, `verified-npm-release` contains exactly the six tarballs and `release-plan.json`. Use this artifact for review. Intermediate build and coverage artifacts expire after one day.
 
-The publish job checks the verified archives again before obtaining npm credentials. Published versions are immutable. A retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
+The publish job rechecks the verified archives and package CI. It checks all six registry entries before the first upload. An existing version is skipped only if its SHA-512 integrity and dist-tag match. [Published versions are immutable](https://docs.npmjs.com/cli/publish/). A conflict blocks all writes. The job uploads the remaining archives once in dependency order and stops at the first CLI failure.
 
-The job checks all six packages before the first upload. It skips existing versions only when their SHA-512 integrity and dist-tag match the verified release. It submits the remaining archives one at a time in dependency order. Each successful npm CLI command allows the next upload to start. A failed command stops the release immediately. A package may briefly appear in the registry before one of its dependencies.
+## Acceptance and availability
 
-After the last upload, the job checks all newly submitted versions together. It requests each exact version and dist-tag directly and checks the [package document](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) if the version endpoint returns 404. Each poll uses a fresh URL. The job verifies each archive's SHA-512 integrity and the selected tag, then retries only outstanding reads every five seconds for up to five minutes total. The publish job has a 15-minute limit including setup and uploads.
+A successful **Publish verified archives** job means npm accepted every submitted archive. The job ends after the last CLI response and releases the publication lock. npm [scans new versions before making them installable](https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/). A package may appear before its dependencies, and the tag alone cannot confirm a working download.
 
-If verification times out after npm accepted an upload, the release may be partial. Check the published version and tag before retrying. Use **Re-run failed jobs** to reuse the verified archives on the same commit. If the release script changed, wait for **Check packages** on the updated commit and use **Run workflow** from `main` with the same versions and tag. Review any archive mismatch before proceeding.
+[Check npm availability](https://github.com/sambl-ai/sambl-ui/actions/workflows/verify-npm.yml) starts separately after a successful manual run on `main`. It uses read-only GitHub permissions, without the `npm` environment, a registry token or OIDC. It checks the source repository, workflow, branch and original commit, then downloads `verified-npm-release` from that run. The release plan records the requested `publishTag`. A dry run records `null` and skips all post-release npm requests.
+
+The check verifies all six versions, their registry SHA-512 integrity and the selected dist-tag. It downloads the public tarballs and compares their SHA-256 hashes with the tested files. A mismatch fails immediately. Missing metadata, lagging tags, unavailable downloads and transient network errors are retried for the affected packages only. Up to seven observations use increasing intervals capped at two minutes. The summary identifies any remaining unconfirmed packages.
+
+npm scanning can take more than 15 minutes. When only versions or downloads remain unavailable, the first automatic check ends with an **npm availability unconfirmed** warning. A green run with this warning does not confirm installability. Wait for **All 6 npm archives verified** before announcing the release. All manual checks and reruns are strict and fail if anything is still unavailable. Persistent tag conflicts and registry errors fail even the first check.
+
+### Recovering a release
+
+- **npm accepted the uploads.** If verification is incomplete, check the npm status and any registry notices. Use **Re-run all jobs** on **Check npm availability** only. Alternatively run that workflow from `main` and enter the original `publish.yml` run ID from its Actions URL. The original artifact is available for seven days. Manual checks of older plans without `publishTag` assume `latest`.
+- **An upload failed or its outcome is unknown.** Inspect the npm response and check which versions are available before retrying. A delayed version can still return 404. Once the result is clear, use **Re-run failed jobs** on the original publication to reuse its verified archives. Already matching versions are skipped.
+- **Integrity or tag mismatch.** Investigate the discrepancy before taking further action. The workflow never overwrites an archive or repairs a dist-tag.
 
 For a coordinated stable release, set the same new version in all six package manifests and update the four `@sambl/*` dependencies in each of the Next.js and TanStack templates. Keep the default `latest` tag. If a retry detects a different or missing tag for an existing version, check that tag on npm before retrying. This workflow never moves an existing tag in order to skip a package.
 
@@ -55,6 +65,6 @@ Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBL
 1. Check the committed package versions, CLI template dependencies, changelog or release notes, and selected dist-tag.
 2. Run the workflow once with its default `publish: false` and inspect the checks and uploaded `verified-npm-release` artifact.
 3. Publish from `main` only after reviewing that result. GitHub's `npm` environment can provide an additional human approval gate.
-4. Confirm all six versions and their dist-tags on npm after the workflow completes. Verify both starter projects from the published CLI when the release is public.
+4. Wait for **Check npm availability** to confirm all six downloads before announcing the release. Verify both starter projects from the published CLI.
 
 The workflow never bumps versions, creates a Git tag, pushes commits, or publishes documentation. A failed validation or audit blocks both the verified artifact and publication.

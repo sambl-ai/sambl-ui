@@ -1,0 +1,75 @@
+name: Check npm availability
+run-name: Check npm availability for release run ${{ github.event.workflow_run.id || inputs.run_id }}
+
+on:
+  workflow_run:
+    workflows: [Prepare and publish npm packages]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Original publish.yml run ID (number in the Actions URL)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    name: Verify npm tags, integrity and public downloads
+    if: >-
+      github.repository == 'sambl-ai/sambl-ui' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASE_RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - name: Validate source and resolve the original commit
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_RUN" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid release run ID"; exit 1; }
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" '
+              select(.path == ".github/workflows/publish.yml" and .event == "workflow_dispatch" and
+                     .head_repository.full_name == $repo and .head_branch == "main" and .status == "completed") |
+              .head_sha')"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Invalid release commit"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "[Original release](https://github.com/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN)" >> "$GITHUB_STEP_SUMMARY"
+      # Only run code from main. Treat the original release artifact as data.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tooling/scripts/release-plan.mjs
+            tooling/scripts/release-registry.mjs
+            tooling/scripts/release-verify.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RELEASE_RUN }}
+          name: verified-npm-release
+          path: release
+      - name: Check published versions without npm credentials
+        env:
+          RELEASE_SHA: ${{ steps.source.outputs.sha }}
+          MODE: ${{ github.event_name == 'workflow_run' && github.run_attempt == '1' && 'observe' || 'recheck' }}
+          # Older stable releases (including 0.1.1) predate the tag in the plan.
+          LEGACY_TAG: ${{ github.event_name == 'workflow_dispatch' && 'latest' || '' }}
+        run: node tooling/scripts/release-verify.mjs release "$RELEASE_SHA" "$GITHUB_STEP_SUMMARY" "$MODE" "$LEGACY_TAG"
