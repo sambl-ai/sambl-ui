@@ -1,6 +1,6 @@
 {
   "name": "@sambl/create-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Create a Sambl application for Next.js or TanStack Start.",
   "license": "MIT",

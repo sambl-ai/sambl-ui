@@ -26,7 +26,7 @@ After the last upload, the job checks all newly submitted versions together. It 
 
 If verification times out after npm accepted an upload, the release may be partial. Check the published version and tag before retrying. Use **Re-run failed jobs** to reuse the verified archives on the same commit. If the release script changed, wait for **Check packages** on the updated commit and use **Run workflow** from `main` with the same versions and tag. Review any archive mismatch before proceeding.
 
-For the first stable release, keep the default `latest` tag and version `0.1.0` for all six packages. If a retry detects a different or missing tag for an existing version, check that tag on npm before retrying. This workflow never moves an existing tag in order to skip a package.
+For a coordinated stable release, set the same new version in all six package manifests and update the four `@sambl/*` dependencies in each of the Next.js and TanStack templates. Keep the default `latest` tag. If a retry detects a different or missing tag for an existing version, check that tag on npm before retrying. This workflow never moves an existing tag in order to skip a package.
 
 For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist-tag. The workflow rejects a prerelease with `latest`. The chosen tag applies to all six packages.
 
@@ -48,7 +48,7 @@ Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBL
 
 On npm, open the settings for **each** of the six packages and add a GitHub Actions trusted publisher with organization `sambl-ai`, repository `sambl-ui`, workflow file `publish.yml`, and environment `npm`. Under **Allowed actions**, explicitly enable **npm publish** for direct publication. The default permission to stage a release alone is insufficient. These identifiers must match exactly. npm requires a newly configured trusted publisher to make its first publish within two days of configuration. The workflow uses Node 26 and npm CLI 11.21.3 for [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers/) and [dist-tags](https://docs.npmjs.com/adding-dist-tags-to-packages/).
 
-Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `oidc`. The publish job requests GitHub's `id-token: write` permission; the unprivileged verification job has only `contents: read`. There is no long-lived npm token in this mode. npm provenance attestations are not required because this repository is private and npm does not currently support provenance from private GitHub repositories.
+Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `oidc`. The publish job uses GitHub's `id-token: write` permission to authenticate without a long-lived npm token. Each package validates its trusted publisher on its first successful OIDC publication. Dry runs and skipped versions do not count.
 
 ## Before pressing Publish
 

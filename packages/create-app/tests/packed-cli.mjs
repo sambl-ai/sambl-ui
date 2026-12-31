@@ -39,6 +39,7 @@ try {
   run('tar', ['-xzf', archive, '-C', unpacked, '--strip-components=1']);
   const root = JSON.parse(await readFile(join(unpacked, 'package.json'), 'utf8'));
   assert.equal(root.name, '@sambl/create-app');
+  assert.equal(root.version, packageManifest.version);
   assert.equal(root.bin['create-app'], './bin/create-app.mjs');
   const cli = join(unpacked, 'bin', 'create-app.mjs');
   assert.match(run('node', [cli, '--help']), /--package-manager/);
@@ -60,8 +61,11 @@ try {
   );
   assert.equal(shared[0], shared[1], 'Both framework manifests must use one packed welcome page');
   const manifest = [];
-  for (const name of ['ui', 'token-contract', 'ui-config', 'icons']) {
-    const record = { name: `@sambl/${name}`, version: '0.1.0', file: `sambl-${name}-0.1.0.tgz` };
+  for (const folder of ['ui', 'token-contract', 'ui-config', 'icons']) {
+    const { version } = JSON.parse(
+      await readFile(join(packageRoot, '..', folder, 'package.json'), 'utf8'),
+    );
+    const record = { name: `@sambl/${folder}`, version, file: `sambl-${folder}-${version}.tgz` };
     manifest.push(record);
     await writeFile(join(temporary, record.file), record.name);
   }
@@ -94,14 +98,14 @@ try {
       assert.equal(root.pnpm.overrides.seroval, template === 'tanstack' ? '1.9.12' : undefined);
       assert.equal(app.overrides, undefined);
       assert.equal(app.name, layout === 'monorepo' ? 'web' : `${template}-${layout}`);
-      assert.equal(
-        app.dependencies['@sambl/token-contract'],
-        `file:${layout === 'monorepo' ? '../../' : ''}vendor/sambl-token-contract-0.1.0.tgz`,
-      );
-      assert.equal(
-        root.pnpm.overrides['@sambl/token-contract'],
-        'file:vendor/sambl-token-contract-0.1.0.tgz',
-      );
+      for (const { name, file } of manifest) {
+        assert.equal(
+          app.dependencies[name],
+          `file:${layout === 'monorepo' ? '../../' : ''}vendor/${file}`,
+        );
+        assert.equal(root.pnpm.overrides[name], `file:vendor/${file}`);
+        assert.equal(await readFile(join(target, 'vendor', file), 'utf8'), name);
+      }
       const files = JSON.parse(
         await readFile(join(unpacked, 'packed-templates', template, '_files.json'), 'utf8'),
       );
@@ -163,12 +167,6 @@ try {
         await assert.rejects(stat(join(appRoot, '.agents')), { code: 'ENOENT' });
         await assert.rejects(stat(join(appRoot, '.claude')), { code: 'ENOENT' });
       }
-      for (const name of ['ui', 'token-contract', 'ui-config', 'icons']) {
-        assert.equal(
-          await readFile(join(target, 'vendor', `sambl-${name}-0.1.0.tgz`), 'utf8'),
-          `@sambl/${name}`,
-        );
-      }
     }
   }
   for (const template of ['next', 'tanstack']) {
@@ -195,10 +193,13 @@ try {
               ? root.resolutions
               : root.overrides;
         assert.equal(pins?.seroval, template === 'tanstack' ? '1.9.12' : undefined);
-        if (layout === 'monorepo') {
-          const web = JSON.parse(await readFile(join(appRoot, 'package.json'), 'utf8'));
-          assert.equal(web.overrides, undefined);
-        }
+        const app =
+          layout === 'monorepo'
+            ? JSON.parse(await readFile(join(appRoot, 'package.json'), 'utf8'))
+            : root;
+        if (layout === 'monorepo') assert.equal(app.overrides, undefined);
+        for (const { name, version } of manifest)
+          assert.equal(app.dependencies[name], version, name);
         const routePath = template === 'next' ? 'src/app/page.tsx' : 'src/routes/index.tsx';
         const route = await readFile(join(appRoot, routePath), 'utf8');
         const readme = await readFile(join(appRoot, 'README.md'), 'utf8');
