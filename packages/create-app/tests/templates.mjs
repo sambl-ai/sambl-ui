@@ -6,6 +6,7 @@ const { values } = parseArgs({
     'cli-archive': { type: 'string' },
     packs: { type: 'string' },
     e2e: { type: 'boolean' },
+    template: { type: 'string' },
   },
 });
 
