@@ -27,16 +27,18 @@ try {
   await mkdir(unpacked);
   run('tar', [
     '-xzf',
-    join(temporary, `create-sambl-app-${packageManifest.version}.tgz`),
+    join(temporary, `sambl-create-app-${packageManifest.version}.tgz`),
     '-C',
     unpacked,
     '--strip-components=1',
   ]);
   const root = JSON.parse(await readFile(join(unpacked, 'package.json'), 'utf8'));
-  assert.equal(root.bin['create-sambl-app'], './bin/create-sambl-app.mjs');
-  const cli = join(unpacked, 'bin', 'create-sambl-app.mjs');
+  assert.equal(root.name, '@sambl/create-app');
+  assert.equal(root.bin['create-app'], './bin/create-app.mjs');
+  const cli = join(unpacked, 'bin', 'create-app.mjs');
   assert.match(run('node', [cli, '--help']), /--package-manager/);
   assert.match(run('node', [cli, '--help']), /--layout <single\|monorepo>/);
+  assert.match(run('node', [cli, '--help']), /pnpm create @sambl\/app/);
 
   const shared = await Promise.all(
     ['next', 'tanstack'].map(async (template) => {
@@ -199,9 +201,7 @@ try {
     'monorepo',
     '--no-install',
   ]);
-  console.log(
-    'Packed create-sambl-app copies both complete templates in either layout without Git.',
-  );
+  console.log('Packed create-app copies both complete templates in either layout without Git.');
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

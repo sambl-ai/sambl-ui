@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { scaffold } from '../src/scaffold.mjs';
 
-const cli = fileURLToPath(new URL('../bin/create-sambl-app.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../bin/create-app.mjs', import.meta.url));
 async function fixture(context) {
   const root = await mkdtemp(join(tmpdir(), 'sambl-cli-'));
   context.after(() => rm(root, { recursive: true, force: true }));
@@ -23,11 +23,13 @@ test('reports the installed CLI version and supported choices without creating a
   const version = run('--version');
   assert.equal(version.status, 0, version.stderr);
   assert.equal(version.stdout.trim(), manifest.version);
+  assert.equal(manifest.name, '@sambl/create-app');
   const help = run('--help');
   assert.equal(help.status, 0, help.stderr);
   assert.match(help.stdout, /--template <tanstack\|next>/);
   assert.match(help.stdout, /--layout <single\|monorepo>/);
   assert.match(help.stdout, /--no-install/);
+  assert.match(help.stdout, /pnpm create @sambl\/app/);
   assert.deepEqual(await readdir(root), []);
 });
 

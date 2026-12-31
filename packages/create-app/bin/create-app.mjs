@@ -7,7 +7,12 @@ import { parseArgs } from 'node:util';
 import { scriptCommand } from '../src/commands.mjs';
 import { scaffold } from '../src/scaffold.mjs';
 
-const help = `Usage: create-sambl-app [project-name] [options]
+const help = `Usage: pnpm create @sambl/app [project-name] [options]
+
+Alternative launchers
+  npx @sambl/create-app [project-name] --package-manager npm
+  yarn create @sambl/app [project-name] --package-manager yarn
+  bunx @sambl/create-app [project-name] --package-manager bun
 
 Options
   --template <tanstack|next>     Application framework (default tanstack)

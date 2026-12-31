@@ -15,14 +15,14 @@ export async function forEachProject(
     : (await import('../../../tooling/scripts/pack-ui.mjs')).destination;
   const root = fileURLToPath(new URL('../', import.meta.url));
   const work = await mkdtemp(join(tmpdir(), 'sambl-projects-'));
-  const cli = join(work, 'package/bin/create-sambl-app.mjs');
+  const cli = join(work, 'package/bin/create-app.mjs');
 
   try {
     const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
     if (!cliArchive) run('pnpm', ['pack', '--pack-destination', work], root);
     run(
       'tar',
-      ['-xzf', cliArchive ? resolve(cliArchive) : `create-sambl-app-${version}.tgz`],
+      ['-xzf', cliArchive ? resolve(cliArchive) : `sambl-create-app-${version}.tgz`],
       work,
     );
     for (const template of ['next', 'tanstack']) {

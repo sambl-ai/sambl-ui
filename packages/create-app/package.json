@@ -1,5 +1,5 @@
 {
-  "name": "create-sambl-app",
+  "name": "@sambl/create-app",
   "version": "0.1.0",
   "type": "module",
   "description": "Create a Sambl application for Next.js or TanStack Start.",
@@ -15,7 +15,7 @@
     "LICENSE"
   ],
   "bin": {
-    "create-sambl-app": "./bin/create-sambl-app.mjs"
+    "create-app": "./bin/create-app.mjs"
   },
   "scripts": {
     "prepack": "node scripts/prepare-templates.mjs",
@@ -31,9 +31,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sambl-ai/sambl-ui.git",
-    "directory": "packages/create-sambl-app"
+    "directory": "packages/create-app"
   },
-  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/create-sambl-app#readme",
+  "homepage": "https://github.com/sambl-ai/sambl-ui/tree/main/packages/create-app#readme",
   "bugs": {
     "url": "https://github.com/sambl-ai/sambl-ui/issues"
   }
