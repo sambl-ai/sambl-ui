@@ -71,10 +71,18 @@ for (const item of archives) await writeFile(join(packs, item.file), 'test archi
 
 test('uses one manager flag in each project creation command and keeps script suffixes', () => {
   const source =
-    '`pnpm create sambl-app alpha --package-manager pnpm` and `pnpm create sambl-app beta`';
+    '`pnpm create @sambl/sambl-app alpha --package-manager pnpm` and `pnpm create @sambl/sambl-app beta`';
   assert.equal(
     adaptProjectCommands(source, 'bun'),
-    '`bun create sambl-app alpha --package-manager bun` and `bun create sambl-app --package-manager bun beta`',
+    '`bunx @sambl/create-sambl-app alpha --package-manager bun` and `bunx @sambl/create-sambl-app --package-manager bun beta`',
+  );
+  assert.equal(
+    adaptProjectCommands(source, 'npm'),
+    '`npx @sambl/create-sambl-app alpha --package-manager npm` and `npx @sambl/create-sambl-app --package-manager npm beta`',
+  );
+  assert.equal(
+    adaptProjectCommands(source, 'yarn'),
+    '`yarn create @sambl/sambl-app alpha --package-manager yarn` and `yarn create @sambl/sambl-app --package-manager yarn beta`',
   );
   assert.equal(
     adaptProjectCommands('pnpm test && pnpm test:e2e && pnpm hooks:install', 'bun'),

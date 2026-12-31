@@ -1,18 +1,18 @@
-# create-sambl-app
+# @sambl/create-sambl-app
 
 Create a React 19 application with Sambl UI. Choose Next.js or TanStack Start, then choose a single application or a Turborepo workspace. The app includes SamblProvider, project design integration, type generation, icons, a product brief, browser tests, Docker support and framework-specific agent skills.
 
 ```sh
-pnpm create sambl-app my-app --template next
-pnpm create sambl-app my-workspace --template tanstack --layout monorepo
+pnpm create @sambl/sambl-app my-app --template next
+pnpm create @sambl/sambl-app my-workspace --template tanstack --layout monorepo
 ```
 
 TanStack Start, the single layout and pnpm are defaults. The CLI installs dependencies unless you pass `--no-install`. The available package managers are pnpm, npm, Yarn and Bun.
 
 ```sh
-npx create-sambl-app my-app --template next --package-manager npm
-yarn create sambl-app my-app --template tanstack --package-manager yarn
-bun create sambl-app my-app --template next --package-manager bun
+npx @sambl/create-sambl-app my-app --template next --package-manager npm
+yarn create @sambl/sambl-app my-app --template tanstack --package-manager yarn
+bunx @sambl/create-sambl-app my-app --template next --package-manager bun
 ```
 
 | Layout | Application | Run from the project root |

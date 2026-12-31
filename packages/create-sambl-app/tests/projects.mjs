@@ -22,7 +22,7 @@ export async function forEachProject(
     if (!cliArchive) run('pnpm', ['pack', '--pack-destination', work], root);
     run(
       'tar',
-      ['-xzf', cliArchive ? resolve(cliArchive) : `create-sambl-app-${version}.tgz`],
+      ['-xzf', cliArchive ? resolve(cliArchive) : `sambl-create-sambl-app-${version}.tgz`],
       work,
     );
     for (const template of ['next', 'tanstack']) {

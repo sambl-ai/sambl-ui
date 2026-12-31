@@ -23,11 +23,13 @@ test('reports the installed CLI version and supported choices without creating a
   const version = run('--version');
   assert.equal(version.status, 0, version.stderr);
   assert.equal(version.stdout.trim(), manifest.version);
+  assert.equal(manifest.name, '@sambl/create-sambl-app');
   const help = run('--help');
   assert.equal(help.status, 0, help.stderr);
   assert.match(help.stdout, /--template <tanstack\|next>/);
   assert.match(help.stdout, /--layout <single\|monorepo>/);
   assert.match(help.stdout, /--no-install/);
+  assert.match(help.stdout, /pnpm create @sambl\/sambl-app/);
   assert.deepEqual(await readdir(root), []);
 });
 

@@ -1,5 +1,5 @@
 {
-  "name": "create-sambl-app",
+  "name": "@sambl/create-sambl-app",
   "version": "0.1.0",
   "type": "module",
   "description": "Create a Sambl application for Next.js or TanStack Start.",

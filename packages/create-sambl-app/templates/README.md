@@ -1,6 +1,6 @@
 # Sambl application templates
 
-`create-sambl-app` installs a Next.js or TanStack Start application as a single project or as `apps/web` in a Turborepo workspace. Each template has `SamblProvider`, the framework integration for recipes and types, a responsive starter page, and framework-specific agent skills, a product brief, browser tests, and a Dockerfile.
+`@sambl/create-sambl-app` installs a Next.js or TanStack Start application as a single project or as `apps/web` in a Turborepo workspace. Each template has `SamblProvider`, the framework integration for recipes and types, a responsive starter page, and framework-specific agent skills, a product brief, browser tests, and a Dockerfile.
 
 | Template | Integration | Provider |
 | --- | --- | --- |
@@ -18,8 +18,8 @@ The TypeScript 7 templates target current package managers. Yarn 4.19 works with
 ## Create a project
 
 ```sh
-pnpm create sambl-app my-app --template next
-pnpm create sambl-app my-workspace --template tanstack --layout monorepo
+pnpm create @sambl/sambl-app my-app --template next
+pnpm create @sambl/sambl-app my-workspace --template tanstack --layout monorepo
 ```
 
 TanStack Start, the single layout, and pnpm are the defaults. Run `pnpm dev` from the generated root. The starter page identifies the route, integration, and provider files you can edit. Use `pnpm lint`, `pnpm test`, `pnpm test:coverage`, `pnpm unused`, `pnpm typecheck`, and `pnpm build` to check the project. Coverage and unused-local checks are separate scripts.
@@ -28,4 +28,4 @@ Both templates contain English code, API, file, style, and commit conventions. C
 
 To connect your design, run `pnpm sambl-ui-config init ./project-contract.json` from the application directory. In a monorepo this is `apps/web`. The integration refreshes generated configuration, recipes, and declarations in development and builds.
 
-The CLI also supports `--package-manager npm|yarn|bun`, `--no-install`, and `--packs <directory>` for local Sambl packages. Run `pnpm create sambl-app --help` for the complete option list.
+The CLI also supports `--package-manager npm|yarn|bun`, `--no-install`, and `--packs <directory>` for local Sambl packages. Run `pnpm create @sambl/sambl-app --help` for the complete option list.
