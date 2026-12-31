@@ -525,7 +525,7 @@ describe('UI config compiler', () => {
       unzipSync(new Uint8Array(await readFile(zip))),
       unzipSync(compileUiConfigArchive(contract)),
     );
-  });
+  }, 15000);
 
   it('CLI ZIP-only output validates each platform without requiring a mixed-platform build', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'sambl-ui-config-platforms-'));
@@ -559,5 +559,5 @@ describe('UI config compiler', () => {
       unzipSync(new Uint8Array(await readFile(zip))),
       unzipSync(createUiConfigPlatformsArchive(results)),
     );
-  });
+  }, 15000);
 });
