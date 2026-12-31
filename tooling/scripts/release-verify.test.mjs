@@ -94,13 +94,21 @@ test('lists only missing versions and allows a read-only recheck from the origin
 
 test('scans longer than 15 minutes are unconfirmed on first observation and strict on recheck', async (t) => {
   const { check, names } = await accepted(t, 16 * 60_000);
+  // Capture the workflow command before Actions annotates CI with fixture data.
+  const warning = t.mock.method(console, 'warn', () => {});
   assert.equal(await verifyAvailability({ ...check, observe: true }), 'unconfirmed');
+  assert.equal(warning.mock.callCount(), 1);
+  assert.match(
+    warning.mock.calls[0].arguments[0],
+    /^::warning title=npm availability unconfirmed::/,
+  );
   const summary = await readFile(check.summary, 'utf8');
   assert.match(summary, /npm availability unconfirmed/);
   assert.doesNotMatch(summary, /All 6 npm archives verified/);
   await assert.rejects(verifyAvailability(check), /Unconfirmed/);
   await check.clock.sleep(16 * 60_000);
   assert.equal(await verifyAvailability(check), 'verified');
+  assert.equal(warning.mock.callCount(), 1);
   assert.deepEqual(names, releaseOrder);
 });
 
