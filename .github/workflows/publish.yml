@@ -214,8 +214,8 @@ jobs:
     needs: verify
     if: inputs.publish == true && github.repository == 'sambl-ai/sambl-ui' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # Six sequential registry checks can take five minutes each, plus setup and uploads.
-    timeout-minutes: 40
+    # Setup and sequential uploads, then one five-minute verification window.
+    timeout-minutes: 15
     environment: npm
     permissions:
       contents: read
