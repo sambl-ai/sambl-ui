@@ -16,6 +16,8 @@ For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist
 
 ## First publication
 
+> npm is [targeting February 28, 2027](https://github.blog/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/) to retire direct publishing with tokens that bypass 2FA. The workflow's `bootstrap` option depends on that temporary capability. Check the current policy before using it. Once it is retired, have an authorized maintainer publish the verified archives interactively with 2FA in the order above to register any missing names, then configure OIDC. Regular OIDC releases do not use a token.
+
 For new package names, start with a short-lived [npm granular access token](https://docs.npmjs.com/creating-and-viewing-access-tokens/). Use a dedicated publisher account with only the necessary package access.
 
 1. Under **Packages and scopes**, select **Read and write (publish and stage)**. The **Organizations** permission only manages organization settings.
