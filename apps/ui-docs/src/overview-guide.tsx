@@ -11,7 +11,7 @@ export const overviewSections = [
 export const overviewText = [
   'Sambl UI is a React component library. Accessible interaction and composable parts come from the components, while a project configuration supplies visual tokens and recipes.',
   'A project contract describes the design. The web configuration compiles tokens, recipes, and media conditions. SamblProvider makes the selected configuration available to components.',
-  'Install the packages and connect SamblProvider, start an app with create-sambl-app, learn core style props, or browse components by category.',
+  'Install the packages and connect SamblProvider, start an app with @sambl/create-sambl-app, learn core style props, or browse components by category.',
 ];
 
 const destinations = [

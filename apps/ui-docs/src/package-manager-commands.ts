@@ -43,7 +43,7 @@ export function usePackageManager() {
 }
 
 export function isShellCommand(source: string) {
-  return /^(?:pnpm|npm|npx|yarn|bun|cd)\s/.test(source.trimStart());
+  return /^(?:pnpm|npm|npx|yarn|bun|bunx|cd)\s/.test(source.trimStart());
 }
 
 function command(line: string, manager: PackageManager) {
@@ -52,9 +52,14 @@ function command(line: string, manager: PackageManager) {
   if (rest.startsWith('add ')) {
     return `${manager === 'npm' ? 'npm install' : `${manager} add`}${rest.slice(3)}`;
   }
-  if (rest.startsWith('create sambl-app ')) {
-    const invocation = manager === 'npm' ? 'npx create-sambl-app' : `${manager} create sambl-app`;
-    const args = rest.slice('create sambl-app '.length);
+  if (rest.startsWith('create @sambl/sambl-app ')) {
+    const invocation =
+      manager === 'npm'
+        ? 'npx @sambl/create-sambl-app'
+        : manager === 'bun'
+          ? 'bunx @sambl/create-sambl-app'
+          : `${manager} create @sambl/sambl-app`;
+    const args = rest.slice('create @sambl/sambl-app '.length);
     const withManager = args.includes('--package-manager ')
       ? args.replace('--package-manager pnpm', `--package-manager ${manager}`)
       : `${args} --package-manager ${manager}`;

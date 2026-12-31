@@ -12,4 +12,4 @@ This repository keeps shared agent skills in `.agents/skills/`. The `.claude/ski
 
 The current component source and generated API manifest govern public React parts. A Figma service layer may supply styles without becoming a React component. Use `pnpm -s ui:gen show <name> --json` in this repository or `pnpm sambl-ui-gen show <name> --json` in a consuming project.
 
-The framework-specific skills used by generated applications stay with `packages/create-sambl-app/templates/`. Run `pnpm --filter create-sambl-app test:templates` after changing those templates.
+The framework-specific skills used by generated applications stay with `packages/create-sambl-app/templates/`. Run `pnpm --filter @sambl/create-sambl-app test:templates` after changing those templates.

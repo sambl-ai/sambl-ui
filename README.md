@@ -9,7 +9,7 @@ React components, design tokens, icons and tools for building web applications w
 | [@sambl/token-contract](packages/token-contract)   | Validate design data and generate component examples                      |
 | [@sambl/icons](packages/icons)                     | Use the default monochrome and color icon collections                     |
 | [@sambl/icons-generator](packages/icons-generator) | Turn a project's SVG files into typed React icons                         |
-| [create-sambl-app](packages/create-sambl-app)      | Start a Next.js or TanStack Start app, standalone or in Turborepo         |
+| [@sambl/create-sambl-app](packages/create-sambl-app) | Start a Next.js or TanStack Start app, standalone or in Turborepo         |
 
 ## Develop locally
 
