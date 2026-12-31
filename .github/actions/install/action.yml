@@ -1,0 +1,15 @@
+name: Install the Sambl UI workspace
+description: Use the pinned Node and pnpm versions and the committed lockfile
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26.15.1
+        package-manager-cache: false
+    - name: Install dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm install --global --ignore-scripts --no-audit --no-fund pnpm@10.28.2
+        pnpm install --frozen-lockfile --strict-peer-dependencies

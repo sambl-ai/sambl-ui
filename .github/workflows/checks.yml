@@ -1,0 +1,38 @@
+name: Check packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  STORYBOOK_DISABLE_TELEMETRY: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - run: pnpm audit
+      - run: pnpm verify:full
+      - run: pnpm test:agents
+      - run: pnpm ui:coverage
+      - run: pnpm ui:unused
+      - run: pnpm --filter create-sambl-app test:coverage
+      - run: pnpm --filter create-sambl-app test:pack
+      - run: pnpm --filter @sambl/ui test:consumer
+      - run: pnpm --filter @sambl/ui-storybook build
