@@ -3,10 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { checkRelease } from './release-plan.mjs';
 
 const registry = 'https://registry.npmjs.org';
+const visibilityTimeoutMs = 120_000;
+const pollIntervalMs = 5_000;
 
 export function validateTag(tag, packages) {
   assert.match(tag, /^[a-z][a-z0-9.-]*$/);
@@ -24,7 +27,11 @@ export async function publishedVersion(entry, directory, fetchVersion = fetch) {
   });
   if (response.status === 404) return false;
   assert.equal(response.status, 200, `Registry lookup failed for ${entry.name}@${entry.version}`);
-  const metadata = await response.json();
+  await verifyArchive(entry, directory, await response.json());
+  return true;
+}
+
+async function verifyArchive(entry, directory, metadata) {
   assert.equal(metadata.name, entry.name);
   assert.equal(metadata.version, entry.version);
   const archive = await readFile(join(directory, entry.file));
@@ -34,18 +41,79 @@ export async function publishedVersion(entry, directory, fetchVersion = fetch) {
     digest,
     `Published ${entry.name}@${entry.version} differs from verified archive`,
   );
+}
+
+async function alreadyPublished(entry, directory, tag, lookup) {
+  let matches;
+  if (await publishedVersion(entry, directory, lookup)) {
+    const response = await lookup(`${registry}/${encodeURIComponent(entry.name)}/${tag}`, {
+      headers: { accept: 'application/json' },
+      cache: 'no-store',
+    });
+    const metadata = response.status === 200 ? await response.json() : undefined;
+    matches = metadata?.name === entry.name && metadata.version === entry.version;
+  } else {
+    // A previous upload can be visible in the package document before the version URL.
+    const tags = await verifiedPackageTags(entry, directory, lookup);
+    if (!tags) return false;
+    matches = tags[tag] === entry.version;
+  }
+  assert(
+    matches,
+    `Check npm dist-tag ${tag} for ${entry.name}@${entry.version} before retrying. No tags were changed.`,
+  );
   return true;
 }
 
-async function assertPublishedTag(entry, tag, lookup) {
-  const response = await lookup(`${registry}/${encodeURIComponent(entry.name)}/${tag}`, {
+class TemporaryRegistryError extends Error {}
+
+async function verifiedPackageTags(entry, directory, lookup, remainingMs = 10_000) {
+  const response = await lookup(`${registry}/${encodeURIComponent(entry.name)}`, {
     headers: { accept: 'application/json' },
     cache: 'no-store',
+    signal: AbortSignal.timeout(Math.min(10_000, remainingMs)),
   });
-  const metadata = response.status === 200 ? await response.json() : undefined;
-  assert(
-    metadata?.name === entry.name && metadata.version === entry.version,
-    `Check npm dist-tag ${tag} for ${entry.name}@${entry.version} before retrying. No tags were changed.`,
+  if (response.status === 404) return undefined;
+  if (response.status === 429 || response.status >= 500) {
+    throw new TemporaryRegistryError(`Registry HTTP ${response.status} for ${entry.name}`);
+  }
+  assert.equal(response.status, 200, `Cannot verify ${entry.name} (HTTP ${response.status})`);
+  const metadata = await response.json();
+  assert.equal(metadata.name, entry.name);
+  assert(metadata.versions, `Missing npm versions for ${entry.name}`);
+  const version = metadata.versions[entry.version];
+  if (!version) return undefined;
+  await verifyArchive(entry, directory, version);
+  return metadata['dist-tags'] ?? {};
+}
+
+async function waitForPublication(entry, directory, tag, lookup, clock) {
+  const deadline = clock.now() + visibilityTimeoutMs;
+  const spec = `${entry.name}@${entry.version}`;
+  let reason;
+  for (;;) {
+    const remaining = deadline - clock.now();
+    if (remaining <= 0) break;
+    try {
+      const tags = await verifiedPackageTags(entry, directory, lookup, remaining);
+      if (tags?.[tag] === entry.version) return;
+      reason = tags ? `dist-tag ${tag} is ${tags[tag] ?? 'missing'}` : 'version missing';
+    } catch (error) {
+      if (
+        !(error instanceof TemporaryRegistryError) &&
+        error.name !== 'TimeoutError' &&
+        !(error instanceof TypeError && error.cause)
+      )
+        throw error;
+      reason = error.message;
+    }
+    const pause = Math.min(pollIntervalMs, deadline - clock.now());
+    if (pause <= 0) break;
+    console.log(`Waiting for npm to expose ${spec} (${reason}).`);
+    await clock.sleep(pause);
+  }
+  throw new Error(
+    `npm publish succeeded for ${spec}, but verification timed out after ${visibilityTimeoutMs / 1000}s (${reason}). Check npm before retrying the release.`,
   );
 }
 
@@ -64,15 +132,14 @@ export async function releasePackages({
   fetchVersion,
   publishArchive,
   context,
+  clock = { now: Date.now, sleep },
 }) {
   const plan = await checkRelease(directory, commit);
   validateTag(tag, plan.packages);
   const lookup = fetchVersion ?? fetch;
   const states = [];
   for (const entry of plan.packages) {
-    const exists = await publishedVersion(entry, directory, lookup);
-    if (exists) await assertPublishedTag(entry, tag, lookup);
-    states.push(exists);
+    states.push(await alreadyPublished(entry, directory, tag, lookup));
   }
   const pending = plan.packages.filter((_, index) => !states[index]);
   if (!publish) return { pending, existing: plan.packages.length - pending.length };
@@ -88,15 +155,8 @@ export async function releasePackages({
           stdio: 'inherit',
         },
       );
-    // Do not continue to dependents until the preceding package is available.
-    let available = false;
-    for (let attempt = 0; attempt < 15; attempt++) {
-      available = await publishedVersion(entry, directory, lookup);
-      if (available) break;
-      await new Promise((done) => setTimeout(done, 2000));
-    }
-    assert(available, `Registry did not expose ${entry.name}@${entry.version} after publication`);
-    await assertPublishedTag(entry, tag, lookup);
+    // Only retry reads. The registry has already accepted the archive.
+    await waitForPublication(entry, directory, tag, lookup, clock);
   }
   return { pending, existing: plan.packages.length - pending.length };
 }

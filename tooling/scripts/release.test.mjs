@@ -15,6 +15,7 @@ import {
 
 const commit = '0123456789abcdef0123456789abcdef01234567';
 const version = '0.1.0-beta.0';
+const releaseOrder = packageOrder.map(([, name]) => name);
 
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'sambl-release-'));
@@ -161,14 +162,26 @@ test('plans a release and detects changed versions on retry', async (t) => {
   );
 });
 
-test('publishes verified archives in dependency order', async (t) => {
+async function publishFixture(t) {
   const { directory, entries } = await fixture(t);
   const published = new Map();
   const names = [];
-  const fetchVersion = async (url) => {
-    const name = decodeURIComponent(new URL(url).pathname.split('/')[1]);
+  let elapsed = 0;
+  const clock = {
+    now: () => elapsed,
+    sleep: async (ms) => {
+      elapsed += ms;
+    },
+  };
+  const fetchVersion = async (url, options) => {
+    const [, encoded, selector] = new URL(url).pathname.split('/');
+    const name = decodeURIComponent(encoded);
     const value = published.get(name);
-    return value ? { status: 200, json: async () => value } : { status: 404 };
+    if (!value) return { status: 404 };
+    if (selector) return Response.json(value);
+    assert.equal(options.cache, 'no-store');
+    assert(options.signal instanceof AbortSignal);
+    return Response.json({ name, versions: { [version]: value }, 'dist-tags': { beta: version } });
   };
   const context = {
     GITHUB_REPOSITORY: 'sambl-ai/sambl-ui',
@@ -188,7 +201,7 @@ test('publishes verified archives in dependency order', async (t) => {
       dist: { integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}` },
     });
   };
-  const result = await releasePackages({
+  const options = {
     directory,
     commit,
     tag: 'beta',
@@ -196,12 +209,75 @@ test('publishes verified archives in dependency order', async (t) => {
     fetchVersion,
     publishArchive,
     context,
-  });
+    clock,
+  };
+  return { options, names, published };
+}
+
+test('publishes verified archives in dependency order and skips them on retry', async (t) => {
+  const { options, names } = await publishFixture(t);
+  const result = await releasePackages(options);
   assert.equal(result.pending.length, 6);
-  assert.deepEqual(
-    names,
-    packageOrder.map(([, name]) => name),
+  assert.equal((await releasePackages(options)).existing, 6);
+  assert.equal(options.clock.now(), 0);
+  assert.deepEqual(names, releaseOrder);
+});
+
+test('waits for the version and tag before the next package without repeating a publish', async (t) => {
+  const { options, names } = await publishFixture(t);
+  const [first] = releaseOrder;
+  const fetchVersion = async (url, init) => {
+    const response = await options.fetchVersion(url, init);
+    if (names.length !== 1) return response;
+    const elapsed = options.clock.now();
+    if (elapsed < 35_000) return { status: 404 };
+    if (elapsed < 40_000) return { status: 503 };
+    const metadata = await response.json();
+    if (elapsed < 45_000) return Response.json({ name: first, versions: {} });
+    if (elapsed < 50_000) metadata['dist-tags'].beta = '0.0.1';
+    return Response.json(metadata);
+  };
+  await releasePackages({ ...options, fetchVersion });
+  assert.equal(options.clock.now(), 50_000);
+  assert.deepEqual(names, releaseOrder);
+});
+
+test('stops after two minutes when npm accepted the upload but does not expose it', async (t) => {
+  const { options, names, published } = await publishFixture(t);
+  const fetchVersion = () => ({ status: 404 });
+  await assert.rejects(
+    releasePackages({ ...options, fetchVersion }),
+    /verification timed out after 120s/,
   );
+  assert.equal(options.clock.now(), 120_000);
+  assert.deepEqual(names, [releaseOrder[0]]);
+  assert.equal(published.size, 1);
+  // On retry the individual version URL is still stale, but the package document is current.
+  const retryLookup = (url, init) =>
+    url.endsWith(`/${version}`) ? { status: 404 } : options.fetchVersion(url, init);
+  assert.equal((await releasePackages({ ...options, fetchVersion: retryLookup })).existing, 1);
+  assert.deepEqual(names, releaseOrder);
+});
+
+test('never treats registry errors as a missing version during preflight', async (t) => {
+  const { options, names } = await publishFixture(t);
+  const fetchVersion = (url) => ({ status: url.endsWith(`/${version}`) ? 404 : 503 });
+  await assert.rejects(releasePackages({ ...options, fetchVersion }), /Registry HTTP 503/);
+  assert.deepEqual(names, []);
+});
+
+test('rejects a different archive immediately after publishing', async (t) => {
+  const { options, names, published } = await publishFixture(t);
+  const publishArchive = async (archive, tag) => {
+    await options.publishArchive(archive, tag);
+    published.get(names[0]).dist.integrity = 'sha512-mismatch';
+  };
+  await assert.rejects(
+    releasePackages({ ...options, publishArchive }),
+    /differs from verified archive/,
+  );
+  assert.equal(options.clock.now(), 0);
+  assert.deepEqual(names, [releaseOrder[0]]);
 });
 
 test('requires a main workflow run and a prerelease tag', () => {

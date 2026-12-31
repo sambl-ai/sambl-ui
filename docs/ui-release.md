@@ -20,6 +20,10 @@ The [verification jobs](ui-audit.md#github-actions) check the same candidate in 
 
 The publish job checks the verified archives again before obtaining npm credentials. Published versions are immutable. A retry skips a version only when its npm registry integrity exactly matches the verified archive. A mismatched version stops the release.
 
+After each successful upload, the job checks the [npm package metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) for the exact version, archive integrity and selected dist-tag. It checks immediately and then every five seconds for up to two minutes per package. Only registry reads are retried. The next package waits for all three checks to pass.
+
+If verification times out after npm accepted an upload, the release may be partial. Check the published version and tag before retrying. Use **Re-run failed jobs** to reuse the verified archives on the same commit. If the release script changed, wait for **Check packages** on the updated commit and use **Run workflow** from `main` with the same versions and tag. Review any archive mismatch before proceeding.
+
 For the first stable release, keep the default `latest` tag and version `0.1.0` for all six packages. If a retry detects a different or missing tag for an existing version, check that tag on npm before retrying. This workflow never moves an existing tag in order to skip a package.
 
 For prerelease versions such as `0.1.0-beta.0`, select the `beta` or `next` dist-tag. The workflow rejects a prerelease with `latest`. The chosen tag applies to all six packages.
@@ -36,7 +40,7 @@ For new package names, start with a short-lived [npm granular access token](http
 
 In GitHub, open **sambl-ai/sambl-ui → Settings → Environments → npm**. Create the `npm` environment and add `NPM_BOOTSTRAP_TOKEN` as an environment secret. Restrict the environment to the `main` branch. Configure required reviewers if your GitHub plan supports them. No GitHub repository variables are required for npm. See the [documentation pipeline](docs-pipeline.md) for its optional site origin. If environment secrets are unavailable, a repository secret with the same name is also resolved by the workflow, but the `npm` environment remains part of the publish job.
 
-Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `bootstrap`. A dry run first is recommended. The verification job has no npm publishing credentials. Only the gated publish job can read the token. If a partial release fails, rerun at the same commit and tag; the workflow checks each existing version against the archive before continuing. Revoke and remove the bootstrap token as soon as all six packages exist. Create the trusted publishers close to the next release so their initial validation window stays open.
+Run the workflow from `main` with `publish` enabled, `confirmation` set to `PUBLISH`, the intended dist-tag, and `auth` set to `bootstrap`. A dry run first is recommended. The verification job has no npm publishing credentials. Only the gated publish job can read the token. Revoke and remove the bootstrap token as soon as all six packages exist. Create the trusted publishers close to the next release so their initial validation window stays open.
 
 ## Subsequent publications with OIDC
 
