@@ -2,13 +2,19 @@
 
 The `Prepare and publish npm packages` GitHub Actions workflow is manual. Its default run verifies and packs the six packages, checks the npm registry, and uploads a seven-day artifact. It does not publish. The separate documentation workflow builds the docs and is not part of npm publication.
 
+## Before starting a release
+
+Select `main` and check that [Check packages](https://github.com/sambl-ai/sambl-ui/actions/workflows/checks.yml) succeeded on the commit you intend to release. If a documentation-only change skipped CI, run **Check packages** manually on that branch first. Wait for the latest run to succeed, then start [Prepare and publish npm packages](https://github.com/sambl-ai/sambl-ui/actions/workflows/publish.yml) with **Publish verified archives to npm** unchecked for a dry run.
+
+Both dry runs and releases require the latest push or manual package check from the same repository, branch and exact commit SHA to have succeeded. A missing, pending, cancelled or failed result stops the workflow before packing. The publish job checks again before npm authentication, including after an environment approval or job retry. The workflow uses the built-in GitHub token with read access to Actions. No extra secret is needed for this check.
+
 ## Package versions and order
 
 Commit the intended versions in each package manifest before starting the workflow. The six archives are published in dependency order: `@sambl/token-contract`, `@sambl/ui-config`, `@sambl/icons-generator`, `@sambl/ui`, `@sambl/icons`, then `@sambl/create-app`. The CLI template must reference the exact committed versions of its four direct Sambl dependencies: token-contract, ui-config, ui, and icons. It does not directly depend on icons-generator.
 
 The workspace uses the [pnpm beforePacking hook](https://pnpm.io/10.x/pnpmfile#hooksbeforepackingpkg-pkg--promisepkg) to omit development dependencies from archives. This keeps the private TypeScript configuration local and prevents differences in dependency ordering from changing archive checksums on a retry. Runtime and peer dependencies remain intact.
 
-The workflow packs each release candidate once from a clean checkout. It checks the manifest of each archive against its source under `packages/`, the repository URL, public access, MIT license, resolved dependencies, README and LICENSE. It also checks both starter manifests against the committed templates and their four pinned Sambl dependencies. Extra archives fail verification. The private apps under `apps/` exercise the libraries during verification. Neither app nor the private TypeScript configuration ships to npm.
+The workflow packs each release candidate once from a clean checkout. It checks the manifest of each archive against its source under `packages/`, the repository URL, public access, MIT license, resolved dependencies, README and LICENSE. It also checks both starter manifests against the committed templates and their four pinned Sambl dependencies. Extra archives fail verification. **Check packages** exercises the private apps under `apps/`. Neither app nor the private TypeScript configuration ships to npm.
 
 The [verification jobs](ui-audit.md#github-actions) check the same candidate in parallel. Each job validates the release plan against the commit and archive hashes. The CLI creates both single-app and monorepo projects from the packed Next.js and TanStack templates. After all jobs and coverage thresholds pass, `verified-npm-release` contains exactly the six tarballs and `release-plan.json`. Use this artifact for review. Intermediate build and coverage artifacts expire after one day.
 

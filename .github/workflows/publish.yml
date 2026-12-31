@@ -39,13 +39,15 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: '1'
-  STORYBOOK_DISABLE_TELEMETRY: '1'
   TURBO_TELEMETRY_DISABLED: '1'
 
 jobs:
   pack:
     name: Prepare six npm archives
     if: github.repository == 'sambl-ai/sambl-ui'
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -62,6 +64,11 @@ jobs:
             test "$CONFIRMATION" = PUBLISH
             test "$RELEASE_REF" = refs/heads/main
           fi
+      - &require-ci
+        name: Require successful package CI for this commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tooling/scripts/release-ci.mjs
       - uses: ./.github/actions/install
         with:
           cache: 'false'
@@ -125,11 +132,6 @@ jobs:
           - name: Config, contract and generator tests
             coverage: tooling
             commands: pnpm --fail-if-no-match --workspace-concurrency=1 --filter @sambl/token-contract --filter @sambl/ui-config --filter @sambl/icons-generator run test:coverage
-          - name: Docs and Storybook integration
-            commands: |
-              pnpm --fail-if-no-match --workspace-concurrency=1 --filter './apps/*' run typecheck
-              pnpm --fail-if-no-match --workspace-concurrency=1 --filter './apps/*' run test
-              pnpm --fail-if-no-match --filter @sambl/ui-storybook build
           - name: CLI coverage and packed consumers
             commands: |
               pnpm --fail-if-no-match --filter @sambl/create-app test:coverage
@@ -217,12 +219,14 @@ jobs:
     environment: npm
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
+            tooling/scripts/release-ci.mjs
             tooling/scripts/release-plan.mjs
             tooling/scripts/release-publish.mjs
           sparse-checkout-cone-mode: false
@@ -239,6 +243,8 @@ jobs:
           node tooling/scripts/release-plan.mjs check release "$GITHUB_SHA"
           npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3
           test "$(npm --version)" = 11.21.3
+      # A rerun or environment approval can outlive the original CI result.
+      - *require-ci
       - name: Configure first-publish token
         if: inputs.auth == 'bootstrap'
         env:
