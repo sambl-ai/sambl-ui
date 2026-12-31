@@ -26,8 +26,8 @@ export function projectName(target) {
   return name;
 }
 
-function monorepoManifest(name, appManifest, packageManager, archives) {
-  const manifest = {
+function monorepoManifest(name, appManifest, packageManager, settings) {
+  return {
     name,
     private: true,
     type: 'module',
@@ -52,31 +52,21 @@ function monorepoManifest(name, appManifest, packageManager, archives) {
       '@biomejs/biome': appManifest.devDependencies?.['@biomejs/biome'],
       turbo: '2.11.3',
     },
+    ...settings,
   };
-  if (archives.length) {
-    const rootDependencies = Object.fromEntries(
-      Object.entries(appManifest.dependencies)
-        .filter(([name]) => name.startsWith('@sambl/'))
-        .map(([name, value]) => [name, value.replace('file:../../', 'file:')]),
-    );
-    if (packageManager === 'pnpm') manifest.pnpm = { overrides: rootDependencies };
-    else if (packageManager === 'yarn') manifest.resolutions = rootDependencies;
-    else if (packageManager === 'bun') manifest.overrides = rootDependencies;
-  }
-  return manifest;
 }
 
 export async function writeMonorepoProject({
   entries,
   destination,
   manifest,
-  archives,
+  settings,
   packageManager,
 }) {
   const appDirectory = join(destination, 'apps', 'web');
   manifest.name = 'web';
   await writeFile(join(appDirectory, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  const root = monorepoManifest(projectName(destination), manifest, packageManager, archives);
+  const root = monorepoManifest(projectName(destination), manifest, packageManager, settings);
   await writeFile(join(destination, 'package.json'), `${JSON.stringify(root, null, 2)}\n`);
   await writeFile(join(destination, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n');
   await copyFile(new URL('./turbo.json', import.meta.url), join(destination, 'turbo.json'));

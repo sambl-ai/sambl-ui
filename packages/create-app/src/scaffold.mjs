@@ -21,19 +21,20 @@ function safeRelative(path) {
   return path;
 }
 
-function setLocalOverrides(manifest, manager) {
-  const local = Object.fromEntries(
-    Object.entries(manifest.dependencies ?? {}).filter(
-      ([name, value]) => name.startsWith('@sambl/') && value.startsWith('file:'),
-    ),
-  );
-  if (manager === 'pnpm') {
-    manifest.pnpm = { overrides: local };
-  } else if (manager === 'yarn') {
-    manifest.resolutions = local;
-  } else {
-    manifest.overrides = local;
+function rootOverrides(manager, layout, pins, dependencies) {
+  const overrides = { ...pins };
+  // npm resolves local tarballs relative to the workspace app itself.
+  if (layout === 'single' || manager !== 'npm') {
+    for (const [name, value] of Object.entries(dependencies ?? {})) {
+      if (name.startsWith('@sambl/') && value.startsWith('file:')) {
+        overrides[name] = value.replace('file:../../', 'file:');
+      }
+    }
   }
+  if (!Object.keys(overrides).length) return {};
+  if (manager === 'pnpm') return { pnpm: { overrides } };
+  if (manager === 'yarn') return { resolutions: overrides };
+  return { overrides };
 }
 
 function verifyArchives(records, manifest) {
@@ -88,7 +89,6 @@ async function localArchives(packs, manifest, packageManager, layout) {
     const prefix = layout === 'monorepo' && packageManager !== 'bun' ? '../../' : '';
     manifest.dependencies[dependency] = `file:${prefix}vendor/${record.file}`;
   }
-  if (layout === 'single') setLocalOverrides(manifest, packageManager);
   return archives;
 }
 
@@ -151,16 +151,19 @@ async function copyProject(
       recursive: true,
     });
   }
+  const { overrides, ...app } = manifest;
+  const settings = rootOverrides(packageManager, layout, overrides, app.dependencies);
   if (layout === 'monorepo') {
     await writeMonorepoProject({
       entries,
       destination,
-      manifest,
-      archives,
+      manifest: app,
+      settings,
       packageManager,
     });
   } else {
-    await writeFile(join(destination, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    const root = { ...app, ...settings };
+    await writeFile(join(destination, 'package.json'), `${JSON.stringify(root, null, 2)}\n`);
   }
   if (packageManager === 'yarn') {
     await writeFile(join(destination, '.yarnrc.yml'), 'nodeLinker: node-modules\n');

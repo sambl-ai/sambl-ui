@@ -91,6 +91,8 @@ try {
         }
       }
       assert.equal(root.name, `${template}-${layout}`);
+      assert.equal(root.pnpm.overrides.seroval, template === 'tanstack' ? '1.9.12' : undefined);
+      assert.equal(app.overrides, undefined);
       assert.equal(app.name, layout === 'monorepo' ? 'web' : `${template}-${layout}`);
       assert.equal(
         app.dependencies['@sambl/token-contract'],
@@ -171,7 +173,7 @@ try {
   }
   for (const template of ['next', 'tanstack']) {
     for (const layout of ['single', 'monorepo']) {
-      for (const packageManager of ['npm', 'yarn', 'bun']) {
+      for (const packageManager of ['pnpm', 'npm', 'yarn', 'bun']) {
         const target = join(temporary, `${template}-${layout}-${packageManager}`);
         run('node', [
           cli,
@@ -185,11 +187,25 @@ try {
           '--no-install',
         ]);
         const appRoot = layout === 'monorepo' ? join(target, 'apps/web') : target;
+        const root = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'));
+        const pins =
+          packageManager === 'pnpm'
+            ? root.pnpm?.overrides
+            : packageManager === 'yarn'
+              ? root.resolutions
+              : root.overrides;
+        assert.equal(pins?.seroval, template === 'tanstack' ? '1.9.12' : undefined);
+        if (layout === 'monorepo') {
+          const web = JSON.parse(await readFile(join(appRoot, 'package.json'), 'utf8'));
+          assert.equal(web.overrides, undefined);
+        }
         const routePath = template === 'next' ? 'src/app/page.tsx' : 'src/routes/index.tsx';
         const route = await readFile(join(appRoot, routePath), 'utf8');
         const readme = await readFile(join(appRoot, 'README.md'), 'utf8');
         assert.match(route, new RegExp(`packageManager="${packageManager}" layout="${layout}"`));
-        assert.doesNotMatch(readme, /pnpm sambl-ui-gen|pnpm sambl-ui-config|pnpm typecheck/);
+        if (packageManager !== 'pnpm') {
+          assert.doesNotMatch(readme, /pnpm sambl-ui-gen|pnpm sambl-ui-config|pnpm typecheck/);
+        }
         run('node', [join(appRoot, 'scripts/validate-agent-skills.mjs')], target);
         const skill = await readFile(join(target, '.agents/skills/sambl-ui-gen/SKILL.md'), 'utf8');
         const runner = packageManager === 'npm' ? 'npx' : packageManager;
