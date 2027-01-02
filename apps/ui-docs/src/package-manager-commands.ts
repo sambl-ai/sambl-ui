@@ -46,25 +46,33 @@ export function isShellCommand(source: string) {
   return /^(?:pnpm|npm|npx|yarn|bun|bunx|cd)\s/.test(source.trimStart());
 }
 
+function createCommand(rest: string, manager: Exclude<PackageManager, 'pnpm'>) {
+  const launcher = ['create @sambl/app ', 'dlx @sambl/create-app@latest '].find((prefix) =>
+    rest.startsWith(prefix),
+  );
+  if (!launcher) return;
+  const latest = launcher.startsWith('dlx');
+  const run = { npm: 'npx', bun: 'bunx', yarn: 'yarn dlx' }[manager];
+  const invocation =
+    manager === 'yarn' && !latest
+      ? 'yarn create @sambl/app'
+      : `${run} @sambl/create-app${latest ? '@latest' : ''}`;
+  const args = rest.slice(launcher.length);
+  if (args === '--help' || args === '--version') return `${invocation} ${args}`;
+  const withManager = args.includes('--package-manager ')
+    ? args.replace('--package-manager pnpm', `--package-manager ${manager}`)
+    : `${args} --package-manager ${manager}`;
+  return `${invocation} ${withManager}`;
+}
+
 function command(line: string, manager: PackageManager) {
   if (manager === 'pnpm' || !line.startsWith('pnpm ')) return line;
   const rest = line.slice(5);
   if (rest.startsWith('add ')) {
     return `${manager === 'npm' ? 'npm install' : `${manager} add`}${rest.slice(3)}`;
   }
-  if (rest.startsWith('create @sambl/app ')) {
-    const invocation =
-      manager === 'npm'
-        ? 'npx @sambl/create-app'
-        : manager === 'bun'
-          ? 'bunx @sambl/create-app'
-          : `${manager} create @sambl/app`;
-    const args = rest.slice('create @sambl/app '.length);
-    const withManager = args.includes('--package-manager ')
-      ? args.replace('--package-manager pnpm', `--package-manager ${manager}`)
-      : `${args} --package-manager ${manager}`;
-    return `${invocation} ${withManager}`;
-  }
+  const create = createCommand(rest, manager);
+  if (create) return create;
   const first = rest.split(' ')[0];
   if (first === 'exec' || first.startsWith('sambl-') || first === 'tsc' || first === 'playwright') {
     const binary = rest.replace(/^exec /, '');

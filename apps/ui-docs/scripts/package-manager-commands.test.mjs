@@ -56,3 +56,20 @@ test('keeps the chosen package manager for the generated project as well as the 
     assert.equal(isShellCommand(expected), true);
   }
 });
+
+test('keeps the latest wizard, silent mode and help valid on all launcher tabs', () => {
+  const source = 'pnpm dlx @sambl/create-app@latest';
+  for (const [manager, launcher] of Object.entries({
+    pnpm: 'pnpm dlx',
+    npm: 'npx',
+    yarn: 'yarn dlx',
+    bun: 'bunx',
+  })) {
+    const command = `${launcher} @sambl/create-app@latest`;
+    const choice = manager === 'pnpm' ? '' : ` --package-manager ${manager}`;
+    for (const args of ['my-app', 'my-app --silent --no-install']) {
+      assert.equal(managerCommand(`${source} ${args}`, manager), `${command} ${args}${choice}`);
+    }
+    assert.equal(managerCommand(`${source} --help`, manager), `${command} --help`);
+  }
+});

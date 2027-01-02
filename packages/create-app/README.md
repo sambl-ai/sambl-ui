@@ -1,13 +1,39 @@
 # @sambl/create-app
 
-Create a React 19 application with Sambl UI. Choose Next.js or TanStack Start, then choose a single application or a Turborepo workspace. The app includes SamblProvider, project design integration, type generation, icons, a product brief, browser tests, Docker support and framework-specific agent skills.
+Create a React 19 app with Sambl UI. In an interactive terminal, run the wizard with the name of a new directory.
 
 ```sh
-pnpm create @sambl/app my-app --template next
-pnpm create @sambl/app my-workspace --template tanstack --layout monorepo
+pnpm dlx @sambl/create-app@latest my-app
 ```
 
-TanStack Start, the single layout and pnpm are defaults. The CLI installs dependencies unless you pass `--no-install`. The available package managers are pnpm, npm, Yarn and Bun.
+1. Choose **Single repo** (default) or **Monorepo**.
+2. Choose **TanStack Start** (default) or **Next.js**.
+
+Use the arrow keys and Enter. Press Enter twice to accept both defaults. Esc or Ctrl+C cancels before any files are created. An explicit `--layout` or `--template` skips that question.
+
+## Automation and help
+
+`--silent` skips all questions and keeps your flags. Missing choices use the same defaults in CI or when input or output is redirected. Dependencies are still installed unless you pass `--no-install`.
+
+```sh
+pnpm dlx @sambl/create-app@latest --help
+pnpm dlx @sambl/create-app@latest my-app --silent
+pnpm create @sambl/app my-workspace --layout monorepo --template next --no-install
+```
+
+| Argument | Effect |
+|---|---|
+| `[project-name]` | New directory, default `my-sambl-app` |
+| `--layout single\|monorepo` | Application at the root or in a Turborepo workspace |
+| `--template tanstack\|next` | TanStack Start or Next.js App Router |
+| `--package-manager <name>` | pnpm (default), npm, yarn or bun |
+| `--silent` | Use supplied choices and defaults without prompting |
+| `--no-install` | Write the project files and skip dependency installation |
+| `--packs <directory>` | Use a local Sambl release directory containing archives and `manifest.json` |
+| `-h`, `--help` | Print usage, options and examples, then exit |
+| `-v`, `--version` | Print the installer version, then exit |
+
+## Other package managers
 
 ```sh
 npx @sambl/create-app my-app --template next --package-manager npm
@@ -46,4 +72,4 @@ pnpm build
 
 To import your own design contract, run `pnpm sambl-ui-config init ./project-contract.json` from the app directory. For a monorepo, that is `apps/web`.
 
-In the application directory, read `docs/brief.md` and run the `project-intake` skill when shaping a new product. The brief records decisions in `docs/product.md`. The optional Git checks are enabled with `pnpm hooks:install`. To build a container after installing dependencies, run `docker build -t sambl-app .` from the generated repository root.
+In the application directory, read `docs/brief.md` and run the `project-intake` skill when shaping a new product. Record the first user flow, decisions and observable acceptance criteria in `docs/product.md` using `docs/product.template.md`. For a concrete example, ask the agent to model a festival check-in, find `Input.ClearTrigger`, inspect `input` and generate a masked field. Confirm that the same ticket cannot be admitted twice. The optional Git checks are enabled with `pnpm hooks:install`. To build a container after installing dependencies, run `docker build -t sambl-app .` from the generated repository root.

@@ -18,6 +18,14 @@ test('opens the creation guide, copies a command and follows Core with the keybo
   );
   await expect(page.locator('#layout')).toContainText('apps/web');
   const create = page.locator('#create');
+  await expect(create.locator('pre[aria-label="Start the wizard"]')).toHaveText(
+    'pnpm dlx @sambl/create-app@latest my-app',
+  );
+  await expect(create.locator('pre[aria-label="Show all options"]')).toHaveText(
+    'pnpm dlx @sambl/create-app@latest --help',
+  );
+  await expect(page.locator('#package-manager')).toContainText('--silent --no-install');
+  await expect(page.locator('#next')).toContainText('Input.ClearTrigger');
   await expect(create.locator('pre[aria-label="Create a Next.js app"]')).toContainText(
     'pnpm create @sambl/app my-app --template next',
   );
