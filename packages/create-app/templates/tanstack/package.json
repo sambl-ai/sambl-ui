@@ -21,10 +21,10 @@
     "test:agents": "node scripts/validate-agent-skills.mjs"
   },
   "dependencies": {
-    "@sambl/icons": "0.1.1",
-    "@sambl/token-contract": "0.1.1",
-    "@sambl/ui": "0.1.1",
-    "@sambl/ui-config": "0.1.1",
+    "@sambl/icons": "0.1.2",
+    "@sambl/token-contract": "0.1.2",
+    "@sambl/ui": "0.1.2",
+    "@sambl/ui-config": "0.1.2",
     "@tanstack/query-core": "5.109.0",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-pacer": "0.25.0",
