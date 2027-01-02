@@ -47,8 +47,8 @@ export function isShellCommand(source: string) {
 }
 
 function createCommand(rest: string, manager: Exclude<PackageManager, 'pnpm'>) {
-  const launcher = ['create @sambl/app ', 'dlx @sambl/create-app@latest '].find((prefix) =>
-    rest.startsWith(prefix),
+  const launcher = ['create @sambl/app', 'dlx @sambl/create-app@latest'].find(
+    (prefix) => rest === prefix || rest.startsWith(`${prefix} `),
   );
   if (!launcher) return;
   const latest = launcher.startsWith('dlx');
@@ -57,11 +57,11 @@ function createCommand(rest: string, manager: Exclude<PackageManager, 'pnpm'>) {
     manager === 'yarn' && !latest
       ? 'yarn create @sambl/app'
       : `${run} @sambl/create-app${latest ? '@latest' : ''}`;
-  const args = rest.slice(launcher.length);
-  if (args === '--help' || args === '--version') return `${invocation} ${args}`;
+  const args = rest.slice(launcher.length).trim();
+  if (['--help', '-h', '--version', '-v'].includes(args)) return `${invocation} ${args}`;
   const withManager = args.includes('--package-manager ')
     ? args.replace('--package-manager pnpm', `--package-manager ${manager}`)
-    : `${args} --package-manager ${manager}`;
+    : `${args} --package-manager ${manager}`.trimStart();
   return `${invocation} ${withManager}`;
 }
 

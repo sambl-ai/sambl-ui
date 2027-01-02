@@ -67,9 +67,12 @@ test('keeps the latest wizard, silent mode and help valid on all launcher tabs',
   })) {
     const command = `${launcher} @sambl/create-app@latest`;
     const choice = manager === 'pnpm' ? '' : ` --package-manager ${manager}`;
+    assert.equal(managerCommand(source, manager), command + choice);
     for (const args of ['my-app', 'my-app --silent --no-install']) {
       assert.equal(managerCommand(`${source} ${args}`, manager), `${command} ${args}${choice}`);
     }
-    assert.equal(managerCommand(`${source} --help`, manager), `${command} --help`);
+    for (const flag of ['--help', '-h', '--version', '-v']) {
+      assert.equal(managerCommand(`${source} ${flag}`, manager), `${command} ${flag}`);
+    }
   }
 });
