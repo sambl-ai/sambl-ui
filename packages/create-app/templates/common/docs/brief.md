@@ -1,56 +1,41 @@
 # Project brief
 
-Use this document when turning the neutral starter into a product. The matching `project-intake` skill guides the first conversation. Record choices and open questions in `docs/product.md` so another session can resume from the same context. If the owner has already specified a decision, record it and continue.
+Start with one task a person should be able to finish in the browser. Give the agent a short description, an existing spec or a failing example. These sections are prompts. Skip any that would leave the first implementation unchanged.
 
-## Start with useful choices
+> Use project-intake. Festival staff need to find a booking by ticket code and admit the guest once. Start with synthetic bookings on one device. Show how to recover from a mistyped code. Leave live ticketing for later.
 
-Ask short, context-specific questions when important decisions are missing. Offer three distinct options with one recommendation and room for a custom answer. Start with the product mode, interface direction, visual tone and density, color direction, and depth of the first usable version. Base options on the owner's domain, audience, goals, constraints, and examples. Ask only questions that would change the next implementation step.
+<!-- single -->
+The [project-intake skill](../.agents/skills/project-intake/SKILL.md) includes a worked example and the Sambl design handoff.
+<!-- /single -->
+<!-- monorepo -->
+The [project-intake skill](../../../.agents/skills/project-intake/SKILL.md) includes a worked example and the Sambl design handoff.
+<!-- /monorepo -->
+Use [the decision template](product.template.md) for a new `docs/product.md`. Update the existing record in place on subsequent visits. Preserve earlier choices and keep open questions separate from confirmed requirements.
 
-## 1. Product shape
+## 1. User and outcome
 
-- Name, one-sentence purpose, primary audience, and secondary users.
-- Problem, measurable success criterion, first release scope, and explicit exclusions.
-- Deployment target or runtime assumptions when deployment is undecided.
+Who is doing what, in which situation, and how will they recognize success? Name a first observable result or a measurable target the owner has supplied.
 
-## 2. Experience and design
+## 2. First working flow
 
-- Product category, first-screen purpose, information hierarchy, responsive priorities.
-- Visual direction, colors, typography, iconography, images, brand assets, and references.
-- Accessibility and localization requirements beyond the normal web baseline.
-- Existing Sambl contract or default web design. A project contract is optional at the start.
-- Whether Figma should be used for the current deliverable, if that choice matters and remains undecided. Do not access Figma when the owner has declined or deferred it.
+Identify the entry point, the main action and the visible result. Choose a realistic example and one failure the user can recover from. Say what stays outside this iteration.
 
-## 3. Users, roles, and permissions
+## 3. Data and authority
 
-- Roles and what each may view, create, change, delete, approve, or export.
-- Authentication and sessions, server-side authorization, privacy, audit, and retention.
+Name the data source, who may read or change it, and what persists after refresh. Distinguish test fixtures from live integrations. Keep secrets and personal data out of the brief.
 
-## 4. Core flows and features
+## 4. Rules that affect behavior
 
-- Each feature as a user outcome with its trigger, happy path, loading, empty, error, and completion states.
-- Dependencies between features and a note under `docs/features/` for work needing a separate plan.
-- Search, uploads, notifications, payments, exports, and realtime needs when relevant.
+Document only relevant validation, state transitions, retries, permissions or duplicate actions. Identify which rules the server must enforce before a live release.
 
-## 5. Data and API
+## 5. Design evidence
 
-- External systems, API ownership, endpoints, auth, request and response shapes, and failure modes.
-- Server-state caching and invalidation, client-only state, persisted state, and safe local mock data.
-- Keep production credentials and private user data out of committed files.
+Choose an existing project design, the Sambl defaults or an approved contract. Record its source and revision when available. Mention any device, language, accessibility or visual constraint that changes the flow. Use Figma only when authorized.
 
-## 6. Business logic
+## 6. Decisions to revisit
 
-- Domain entities, fields, validation, state transitions, calculations, limits, quotas, and approvals.
-- Timezone, currency, locale, formatting, rounding, retry, timeout, and duplicate-submit rules.
+Separate confirmed choices from reversible assumptions. For each important unknown, describe its impact and when it must be resolved. Add a [feature note](features/README.md) only if a flow needs its own plan.
 
 ## 7. Delivery criteria
 
-- Observable acceptance criteria and a first implementation step verifiable in the browser.
-- Unit, component, integration, browser, accessibility, and visual checks relevant to that step.
-- Monitoring, analytics, rollout, migration, and compatibility needs when they affect the release.
-- Open questions, assumptions, dependencies, and decisions to revisit.
-
-## Record the outcome
-
-Use `docs/product.template.md` to create `docs/product.md`. Include the product summary, users, design direction, first flows, data and API boundaries, security constraints, acceptance criteria, and next action. Create concise notes in `docs/features/` for flows that need their own plan. After the first implementation, offer three to five concrete next options for polish, product depth, technical depth, design depth, and validation as relevant. Continue authorized work after enough context is known. A brief is a durable record, not a reason to pause a clear task.
-
-For Sambl contract setup and optional Figma work, follow [the design handoff](../.agents/skills/project-intake/references/sambl-design-handoff.md).
+Write checks a second person can repeat. Give the starting state, action and expected result for success and recovery. Include a keyboard path and any critical viewport. Record what was actually tested, what remains unverified and the next useful change.

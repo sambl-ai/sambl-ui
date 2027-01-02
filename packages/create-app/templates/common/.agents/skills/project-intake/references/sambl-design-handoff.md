@@ -1,27 +1,27 @@
-# Sambl design handoff
+# From design evidence to a working flow
 
-The application starts with the published default web design. A project-owned token contract is optional. Keep the contract and generated configuration separate from the product brief and preserve them across sessions.
+Start from the app's existing contract and configuration or the default Sambl design. Record the source in `docs/product.md`. Use Figma only when authorized and keep the selected revision with the brief. If it is unavailable, continue with the agreed design and mark any visual comparison pending.
 
-## Import an existing contract
+## Inspect the public API
 
-From the application directory, run `pnpm sambl-ui-config init ./project-contract.json`. Commit the project-owned `sambl.contract.json` and `sambl.config.json` created by the CLI. The {{framework}} integration regenerates the runtime configuration, used recipes, CSS, and TypeScript declarations during development and builds. Check the generated outputs, then run typecheck and build. For a single platform, use the web config selected by the integration.
+For [festival check-in](../examples/festival-check-in.md), the agent needs a masked ticket field. With Sambl MCP connected, inspect `result.ok` and `result.diagnostics` before using `result.data`. The tools return guidance and snippets. The agent edits the application.
 
-Use `pnpm sambl-ui-gen list`, `pnpm sambl-ui-gen show <component>`, and `pnpm sambl-ui-gen code <component>` to inspect the installed public component contract. Compose application code through public `@sambl/ui` and `@sambl/icons` exports. Do not infer a component API from a design-layer name alone.
+| MCP call | What the agent uses | Local CLI equivalent |
+| --- | --- | --- |
+| `search_ui_code({"query":"Input.ClearTrigger"})` | The owning component is `input`. | `pnpm sambl-ui-gen list --query Input.ClearTrigger --json` |
+| `get_ui_code_context({"component":"input","sections":["parts","props"]})` | Check `api.parts`, `publicProps.showMask` and the available examples. | `pnpm sambl-ui-gen show input --json` |
+| `generate_ui_code({"component":"input","selection":{"inputs":{"example":"masked"},"props":{"showMask":"true"}}})` | Inspect `code`, the resolved `selection` and imports in `runtime.components`. | `pnpm sambl-ui-gen code input --input example=masked --prop showMask=true --json` |
 
-## Continue an existing project
+Run the CLI from the app directory to check the installed version or work without MCP. For a custom design, add `--contract sambl.contract.json` to these commands. Use the same approved model for MCP only when sharing it is allowed. Resolve differences against the installed package before editing.
 
-Inspect `docs/product.md`, the committed contract and configuration, and local changes before regenerating anything. Treat generated files as disposable outputs and the committed contract as the durable design source. If a source differs from the recorded design, confirm the intended revision before replacing it.
+## Apply the result
 
-## Figma when requested
+Keep the {{framework}} integration and provider. Move the example's value into the desk's state, wire `onValueChange` to reset stale matches and supply the ticket label. Preserve the `AA-9999` placeholder. Implement lookup and admission rules in product code. Use only public exports from `@sambl/ui` and `@sambl/icons`.
 
-Record the owner's choice and the source document. Use an authorized Figma connection only after access is granted. Keep the saved contract and component plan on the same revision. Verify variant axes, public names, modes, bindings, and important overrides in the design before using the result as an implementation reference. If Figma is declined or unavailable, continue with the approved contract or default design and note any deferred design work in `docs/product.md`.
+Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm test:e2e` from the repository root. Check the acceptance rows in the browser, including the keyboard path. Record actual outcomes and any untested cases.
 
-## Without Figma
+## Optional project contract
 
-1. Keep the chosen contract in the project. The default design needs no project contract file. For an imported design, run `pnpm sambl-ui-config init ./project-contract.json` from the app directory and commit the resulting project files.
-2. Inspect parts and variants with `pnpm sambl-ui-gen`. Build the first flow from public `@sambl/ui` components and project-owned compositions.
-3. Run `pnpm typecheck`, `pnpm build`, and the relevant tests. Compare the rendered page at representative widths and interaction states. Record open design choices in `docs/product.md`.
+The default design needs no setup. To start a new editable contract, `prepare_ui_project({"action":"create"})` returns an in-memory candidate revision and a suggested command. In the app directory, run `pnpm sambl-ui-gen project create --out contract.json` only with a fresh destination. Compare the revision from `pnpm sambl-ui-gen project validate --contract contract.json --json` with `result.data.revision` before importing.
 
-## Product handoff
-
-Record which contract and design sources were used, supported component parts and variants, and any unresolved differences. Check the rendered application at representative viewports and interaction states. Keep private files and credentials out of agent instructions and the repository.
+For a new project design, run `pnpm sambl-ui-config init ./contract.json` using the approved file. Review the resulting `sambl.contract.json` and `sambl.config.json` before committing them. Preserve existing local edits. The framework integration regenerates runtime files, types and CSS during development and builds.
