@@ -29,6 +29,13 @@ test('reports the installed CLI version and supported choices without creating a
   assert.match(help.stdout, /--template <tanstack\|next>/);
   assert.match(help.stdout, /--layout <single\|monorepo>/);
   assert.match(help.stdout, /--no-install/);
+  assert.match(help.stdout, /--silent/);
+  assert.match(help.stdout, /--packs/);
+  assert.match(help.stdout, /--package-manager/);
+  assert.match(help.stdout, /default my-sambl-app/);
+  assert.match(help.stdout, /pnpm dlx @sambl\/create-app@latest/);
+  assert.equal(run('-h').stdout, help.stdout);
+  assert.equal(run('-v').stdout, version.stdout);
   assert.match(help.stdout, /pnpm create @sambl\/app/);
   assert.deepEqual(await readdir(root), []);
 });
@@ -40,6 +47,9 @@ test('rejects invalid CLI arguments before copying any files', async (context) =
     [['one', '--template', 'other'], /Choose --template/],
     [['one', '--layout', 'other'], /Choose --layout/],
     [['one', '--package-manager', 'other'], /Choose --package-manager/],
+    [['one', '--packs='], /Provide a directory for --packs/],
+    [['one', '--unknown'], /Unknown option/],
+    [['one', '--silent', '--layout', 'other'], /Choose --layout/],
     [['.'], /Choose a new project directory/],
   ]) {
     const result = run(...args, '--no-install');
@@ -62,6 +72,21 @@ test('scaffolds the default app without a network install and reports the next s
   const app = JSON.parse(await readFile(path, 'utf8'));
   assert.equal(app.name, 'my-sambl-app');
   assert.ok(app.dependencies['@tanstack/react-start']);
+
+  const silent = run(
+    'direct',
+    '--silent',
+    '--no-install',
+    '--layout',
+    'monorepo',
+    '--template',
+    'next',
+  );
+  assert.equal(silent.status, 0, silent.stderr);
+  assert.match(silent.stdout, /Created monorepo next/);
+  assert.doesNotMatch(silent.stdout, /Repository layout|Framework/);
+  const next = JSON.parse(await readFile(join(root, 'direct/apps/web/package.json'), 'utf8'));
+  assert.ok(next.dependencies.next);
 });
 
 test('requires a complete unambiguous manifest before installing local packages', async (context) => {

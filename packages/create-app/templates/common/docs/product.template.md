@@ -1,30 +1,34 @@
-# Product decisions
+# [Product] — [first user outcome]
 
-Create this file during project intake. Replace the prompts below with the owner's confirmed decisions.
+Copy this template to `docs/product.md` once. Replace the prompts with evidence and remove unused rows.
 
-## Purpose and users
+## First delivery
 
-- Product goal
-- Primary audience
-- First measurable outcome
+- Who needs this, in what situation, and what counts as success?
+- Where does the flow start, what does the user do, and what changes?
+- What is explicitly out of scope?
 
-## Experience and design
+## Decisions and constraints
 
-- Interface direction and responsive priorities
-- Visual direction and brand assets
-- Accessibility and localization needs
-- Sambl contract source, or default web design
+| Status | Choice and source | Consequence or revisit point |
+| --- | --- | --- |
+| Confirmed | User request or existing product decision | Behavior to preserve |
+| Assumed | Reversible choice and rationale | What would change it |
+| Open | Missing decision and who can resolve it | Work that depends on it |
 
-## First release
+## Implementation handoff
 
-- Core user flows and states
-- Explicit exclusions
-- Roles and server-side permissions
-- Data sources, API boundaries, and business rules
+- Name the route, UI owner, state transitions and recovery path.
+- Identify fixtures or live API, persistence, permissions and server guarantees.
+- Link the approved design source or use the Sambl defaults. Record any contract revision, verified public components and accessibility constraints.
 
-## Delivery
+## Acceptance checks
 
-- Acceptance criteria and tests
-- Open questions and assumptions
-- Next implementation step
-- Three to five next development options after the first iteration
+| Given | When | Then | Evidence or pending check |
+| --- | --- | --- | --- |
+| Starting state and sample input | Primary action | Visible success | Test or browser step |
+| Failure or edge case | Corrective action | Recovery | Test or browser step |
+
+## Resume here
+
+Record the last verified result, any remaining risk and the next concrete action.
