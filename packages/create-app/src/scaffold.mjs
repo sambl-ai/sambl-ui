@@ -1,12 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { chmod, copyFile, cp, lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { validateChoices } from './choices.mjs';
 import { adaptTemplateContent, isAdaptedTemplateFile } from './commands.mjs';
 import { managerVersion, projectName, writeMonorepoProject } from './monorepo.mjs';
 
-const templates = new Set(['tanstack', 'next']);
-const managers = new Set(['pnpm', 'npm', 'yarn', 'bun']);
-const layouts = new Set(['single', 'monorepo']);
 function safeRelative(path) {
   if (
     typeof path !== 'string' ||
@@ -194,11 +192,7 @@ export async function scaffold({
   packs,
   install = false,
 }) {
-  if (!templates.has(template)) throw new Error('Choose --template next or tanstack.');
-  if (!layouts.has(layout)) throw new Error('Choose --layout single or monorepo.');
-  if (!managers.has(packageManager)) {
-    throw new Error('Choose --package-manager pnpm, npm, yarn or bun.');
-  }
+  validateChoices({ layout, template, packageManager });
   const destination = await checkedDestination(target);
   const templateRoot = resolve(source);
   const entries = await checkedEntries(templateRoot, template, files);
